@@ -41,8 +41,8 @@ Study guides and flashcards for ELECT 280. The class covers reading Caltrans tra
 
 ## Controller timing (Module 16)
 
-- **[Controller Timing Study Guide (PDF)](controller_timing/controller_timing_study_guide.pdf)**: 11 printable pages with a notes column: flowcharts of a phase's life and of a car on a loop, sheets 2.1, 2.2 and 4.1 row by row, gap reduction (Reduce/10), the ring and barrier, and self-check questions, all worked on Long Beach Blvd & Indianapolis Ave.
-- **[Signal Timing Simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html)**: fill in sheets 2.1–2.5 and 4.1 as editable grids and watch a simulated intersection respond, with live phase timers, a ring strip chart, and checks that flag ring and concurrency mistakes.
+- **[Controller Timing Study Guide (PDF)](controller_timing/controller_timing_study_guide.pdf)**: 13 printable pages with a notes column: flowcharts of a phase's life and of a car on a loop, sheets 2.1, 2.2, 4.1, 2.3–2.5 and 1.3 row by row, gap reduction (Reduce/10), the ring and barrier, and self-check questions, all worked on Long Beach Blvd & Indianapolis Ave.
+- **[Signal Timing Simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html)**: fill in sheets 1.3, 2.1–2.5 and 4.1 as editable grids and watch a simulated intersection respond, with live phase timers, a ring strip chart, and checks that flag ring and concurrency mistakes. See the [Simulator Guide](controller_timing/simulator_guide.md) for how to use it, with exercises.
 
 More in the [controller timing folder](controller_timing/).
 

@@ -46,7 +46,7 @@ svg{max-width:100%;height:auto;display:block}
 svg text{font-family:Figtree,"Noto Sans",sans-serif;fill:currentColor}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .g{color:var(--grn);font-weight:700}.y{color:#b07d00;font-weight:700}.r{color:var(--red);font-weight:700}
-ol.q li{margin:4px 0 30px}
+ol.q li{margin:4px 0 17px}
 .ans{font-size:13px;color:var(--mute)}
 code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
 @media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}.notes{display:none}.two{grid-template-columns:minmax(0,1fr)}header{grid-template-columns:minmax(0,1fr)}.meta{text-align:left}.lamps{justify-content:flex-start}}
@@ -83,7 +83,7 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
   </div>
 </header>
 
-<nav class="toc"><a href="#big">1 Big picture</a><a href="#phase">2 A phase's life</a><a href="#loop">3 A car on a loop</a><a href="#t21">4 Sheet 2.1</a><a href="#gap">5 Gap reduction</a><a href="#t41">6 Sheet 4.1</a><a href="#t22">7 Sheet 2.2</a><a href="#ring">8 Ring &amp; barrier</a><a href="#check">9 Self-check</a></nav>
+<nav class="toc"><a href="#big">1 Big picture</a><a href="#phase">2 A phase's life</a><a href="#loop">3 A car on a loop</a><a href="#t21">4 Sheet 2.1</a><a href="#gap">5 Gap reduction</a><a href="#t41">6 Sheet 4.1</a><a href="#t22">7 Sheet 2.2</a><a href="#ring">8 Ring &amp; barrier</a><a href="#t24">9 Sheets 2.3–2.5</a><a href="#t13">10 Sheet 1.3</a><a href="#check">11 Self-check</a></nav>
 
 <!-- 1 -->
 <section id="big">
@@ -95,11 +95,12 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
   <div class="wrap"><table>
     <tr><th>Question</th><th>Sheets</th><th>Menu</th></tr>
     <tr><td>Which phases exist, and which can run together?</td><td>1.4, 2.3, 2.4, 2.5</td><td>Unit › Startup › Channel · Phases › Sequence / Enable / Concurrency</td></tr>
+    <tr><td>How does it <b>start up</b> after a power failure?</td><td><b>1.3 Startup</b></td><td>Unit › Startup</td></tr>
     <tr><td><b>How long</b> is each part of each phase?</td><td><b>2.1 Phase Timing</b></td><td>Phases › Phase Timings</td></tr>
     <tr><td>How does each phase <b>behave</b>? (recalls, omits)</td><td><b>2.2 Phase Options</b></td><td>Phases › Phase Options</td></tr>
     <tr><td>What do the <b>detectors</b> tell it?</td><td><b>4.1 Vehicle Det</b>, 4.2 Ped Det</td><td>Detectors › Vehicle / Pedestrian</td></tr>
   </table></div>
-  <div class="key"><b>Fill order:</b> phases &amp; rings (2.4/2.5) → detectors (4.1) → timing (2.1) → options (2.2). Leave advanced rows at 0 unless given values.</div>
+  <div class="key"><b>Fill order:</b> phases &amp; rings (2.4/2.5/2.3) → detectors (4.1) → timing (2.1) → options (2.2) → startup (1.3). Leave advanced rows at 0 unless given values.</div>
   <div class="key"><b>"/10" in a row name</b> means the value is in tenths of a second. Pass/10 = 3.5 s may be entered as <code>35</code>.</div>
 </div>
 <div class="notes"><span>Notes</span></div>
@@ -467,9 +468,48 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
 </section>
 
 <!-- 9 -->
+<section id="t24" class="pb">
+<div>
+  <h2>9. Sheets 2.4, 2.5 and 2.3: rings, concurrency and sequence</h2>
+  <p class="path">Main Menu › Phases › Enable / Concurrency / Sequence · these three sheets build the ring diagram in section 8</p>
+  <div class="wrap"><table>
+    <tr><th>Sheet</th><th>Question it answers</th><th>This intersection</th></tr>
+    <tr><td><b>2.4 Enable / Rings</b></td><td>Which phases exist, and which ring is each in? A phase goes in exactly one ring. Phases in the same ring can never run together.</td><td>Enable 1–6. Ring 1: 1, 2, 3, 4. Ring 2: 5, 6. Ø7, Ø8 blank.</td></tr>
+    <tr><td><b>2.5 Concurrency</b></td><td>Which phases in the <i>other</i> ring can run with this one? Must be <b>mutual</b>: if 1 lists 5, then 5 must list 1.</td><td>1: 5, 6 · 2: 5, 6 · 5: 1, 2 · 6: 1, 2 · 3: none · 4: none</td></tr>
+    <tr><td><b>2.3 Sequence</b></td><td>In what order does each ring serve its phases? The order, not the phase number, makes a left lead or lag.</td><td>Ring 1: 1-2-3-4 · Ring 2: 5-6 (leading lefts)</td></tr>
+  </table></div>
+  <div class="key"><b>Barriers come from 2.5.</b> The controller groups phases that are linked by concurrency: {1, 2, 5, 6}, then {3}, then {4}. Each group is one side of a barrier. Ø3 and Ø4 have no concurrent phases, so each runs alone (split phasing), with ring 2 resting in red.</div>
+  <div class="key"><b>Crossing a barrier:</b> all rings cross together. A ring that is ready early holds its green until every ring is ready. Inside a group, a ring may <b>back up</b> (serve an earlier phase again) only if nothing is calling on the other side of the barrier.</div>
+  <p><b>Common mistakes:</b> concurrency that isn't mutual (a typo on one row only) · a phase marked in two rings · two phases of the same ring listed as concurrent · a loop on 4.1 calling a phase that 2.4 doesn't enable · the "standard 8-phase" Caltrans default left unchanged when this intersection is split phased.</p>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 10 -->
+<section id="t13" class="pb">
+<div>
+  <h2>10. Sheet 1.3: Startup</h2>
+  <p class="path">Main Menu › Unit › Startup · manual p. 76 · what the controller does after a power failure or restart</p>
+  <p style="font-size:15px"><b>Power on</b> → <span class="y">Startup Flash</span> (cabinet flash, s) → <span class="r">Startup All Red</span> (s) → <span class="g">Startup Phases</span> → Next Phase → normal operation</p>
+  <div class="wrap"><table>
+    <tr><th>Row</th><th>Meaning</th><th>This intersection</th></tr>
+    <tr><td><b>Startup Phases</b></td><td>State each phase starts in: <code>.</code> red/no timers · <b>W</b> green + Walk · <b>G</b> green, no Walk · <b>Y</b> yellow · <b>R</b> red clearance. Must be compatible: one per ring, concurrent on 2.5.</td><td><b>G</b> on 2 and 6; <code>.</code> for the rest</td></tr>
+    <tr><td>Next Phase</td><td>Phase to serve right after startup. Blank = next in the 2.3 sequence that has a call.</td><td>blank</td></tr>
+    <tr><td><b>Startup Veh Call</b></td><td>Locked vehicle call at startup, for one cycle. Detector memory is lost at power-up, so this makes sure every phase is served once.</td><td>On for 1–6</td></tr>
+    <tr><td>Startup Ped Call</td><td>Same, for ped phases (button presses during flash are lost).</td><td>off (ask)</td></tr>
+    <tr><td>Startup Flash</td><td>0–255 s in flash before anything else. Colors come from 1.4 Flash Red / Flash Yel.</td><td>instructor's value</td></tr>
+    <tr><td>Startup All Red</td><td>0–255 s of steady all red between flash and the startup phases.</td><td>instructor's value</td></tr>
+  </table></div>
+  <div class="key"><b>Why start in Ø2 + Ø6 G:</b> coming out of flash, the main street (which was flashing yellow) usually goes to green while the side street (flashing red) stays red. 2 and 6 are concurrent and are already the recall phases. Starting in <b>Y</b> would show the main street a steady yellow right after flash, which surprises drivers.</div>
+  <p><b>Don't confuse:</b> sheet 1.3 is <i>power-up</i>. Flash Entry / Flash Exit on 2.2 are for <i>planned</i> flash (for example, time-of-day flash).</p>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 11 -->
 <section id="check" class="pb">
 <div>
-  <h2>9. Self-check</h2>
+  <h2>11. Self-check</h2>
   <ol class="q">
     <li>A sheet row is called <b>Yel/10</b>. What do you enter for a 3.6 s yellow if the controller stores tenths?</li>
     <li>Pass/10 = 3.0 s, Min Grn already done. Cars hit the loop at t = 12.0 and t = 14.5, then no more. When does the phase gap out?</li>
@@ -480,8 +520,12 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
     <li>Ø4 has a ped call. Min Grn 7, Walk 7, Ped Clr 23. What is the shortest possible Ø4 green?</li>
     <li>Min Veh Recall is removed from Ø2 and Ø6 and the intersection empties out. What does the signal show?</li>
     <li>Ø1 gaps out but Ø6 is still extending. What does ring 1 do, and why?</li>
+    <li>On 2.5, row 1 lists Ø5 but row 5 doesn't list Ø1. What is wrong?</li>
+    <li>You want the EB left (Ø5) to <i>lag</i> instead of lead. Which sheet do you change, and how?</li>
+    <li>Sheet 1.3 has G under Ø2 and Ø3. Why won't the controller accept it?</li>
+    <li>Why turn on Startup Veh Call for every used phase?</li>
   </ol>
-  <p class="ans"><b>Answers:</b> 1) 36 · 2) t = 17.5 s · 3) Max only counts while a conflicting call exists · 4) 3; Call Phase routes any slot to any phase, and Ø8 isn't used here · 5) locking; the car leaves the loop before the stop line · 6) 3.0 s stepped (drops at 17.5 and 20), 2.8 s linear · 7) about 30 s (Walk + Ped Clr) · 8) rests in the last phase served · 9) Ø1 clears and Ø2 starts; ring 1 can move within its side of the barrier while ring 2 keeps Ø6.</p>
+  <p class="ans"><b>Answers:</b> 1) 36 · 2) t = 17.5 s · 3) Max only counts while a conflicting call exists · 4) 3; Call Phase routes any slot to any phase, and Ø8 isn't used here · 5) locking; the car leaves the loop before the stop line · 6) 3.0 s stepped (drops at 17.5 and 20), 2.8 s linear · 7) about 30 s (Walk + Ped Clr) · 8) rests in the last phase served · 9) Ø1 clears and Ø2 starts; ring 1 can move within its side of the barrier while ring 2 keeps Ø6 · 10) concurrency must be mutual; add 1 to row 5 · 11) 2.3: Ring 2 sequence 6-5 · 12) both are in Ring 1 and they conflict; startup phases must be compatible · 13) detector memory is lost at power-up, so a car already waiting on a non-locking loop could be skipped.</p>
 </div>
 <div class="notes"><span>Notes</span></div>
 </section>
