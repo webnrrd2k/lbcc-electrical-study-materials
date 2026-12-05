@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller Timing Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study sheet: calm, dense, printable, room to write
+   IDEA a Caltrans timing-sheet binder page: ruled grids, menu paths, a notes column
+   PICTURE two flowcharts (a phase's life, a car on a loop) and the ring-barrier for Long Beach & Indianapolis
+   COLOUR white paper, black ink, signal red/amber/green used only for intervals
+   TYPE Figtree 800 headings + Figtree text
+   LAYOUT content column + ruled notes column per section; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#111418,#e9ecef);--mute:light-dark(#5a6270,#a3abb8);--rule:light-dark(#c9ced6,#3a414b);--soft:light-dark(#f3f5f7,#1c2026);--grn:#1a8f4a;--yel:#e0a100;--red:#d62828;--blu:#0a5cff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.5 Figtree,"Noto Sans",system-ui,sans-serif;overflow-x:clip;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px) 48px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:6px}
+h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.meta{color:var(--mute);font-size:14px;text-align:right}
+.lamps{display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px}
+.lamps i{width:16px;height:16px;border-radius:50%;display:block}
+.toc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:8px 0 18px;color:var(--mute)}
+.toc a{color:inherit}
+section{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:22px;border-top:1px solid var(--rule);padding:18px 0 10px;break-inside:auto}
+.notes{border-left:1px solid var(--rule);padding-left:12px;background:repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px);min-height:200px;color:var(--mute);font-size:13px}
+.notes span{background:var(--bg);padding-right:6px}
+h2{font-weight:800;font-size:24px;line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+h3{font-size:16px;margin:16px 0 4px}
+p{margin:6px 0 8px;max-width:72ch}
+.path{font-size:13px;color:var(--mute);margin:-4px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 12px}
+th,td{border:1px solid var(--rule);padding:5px 7px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td.c,th.c{text-align:center}
+.wrap{overflow-x:auto}
+.key{border-left:4px solid var(--ink);background:var(--soft);padding:8px 12px;margin:10px 0;max-width:80ch}
+.warn{border-left-color:var(--yel)}
+figure{margin:8px 0 12px}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px;max-width:80ch}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:Figtree,"Noto Sans",sans-serif;fill:currentColor}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.g{color:var(--grn);font-weight:700}.y{color:#b07d00;font-weight:700}.r{color:var(--red);font-weight:700}
+ol.q li{margin:4px 0 30px}
+.ans{font-size:13px;color:var(--mute)}
+code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
+@media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}.notes{display:none}.two{grid-template-columns:minmax(0,1fr)}header{grid-template-columns:minmax(0,1fr)}.meta{text-align:left}.lamps{justify-content:flex-start}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:4px}}
+@page{size:letter;margin:0.45in}
+@media print{
+  :root{--bg:#fff;--ink:#111418;--mute:#4a515c;--rule:#b9bfc8;--soft:#f1f3f5}
+  body{font-size:11pt}
+  .page{max-width:none;padding:0}
+  .toc{display:none}
+  section{display:block;position:relative;padding:12px 2.05in 6px 0}
+  .notes{display:block;position:absolute;top:12px;right:0;bottom:6px;width:1.85in;min-height:0}
+  .fc{max-height:6.9in;width:auto;margin:0 auto}
+  .fc2{max-height:5.2in;width:auto;margin:0 auto}
+  .pb{break-before:page}
+  figure,.key,.nobreak{break-inside:avoid}
+  tr{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div>
+    <h1>Programming the controller: timing study guide</h1>
+    <p style="margin:6px 0 0">ELECT 280, Module 16 · Omni-eX on a 2070 controller · worked on Long Beach Blvd &amp; Indianapolis Ave</p>
+  </div>
+  <div>
+    <div class="lamps"><i style="background:var(--red)"></i><i style="background:var(--yel)"></i><i style="background:var(--grn)"></i></div>
+    <div class="meta">Sheets 2.1 · 2.2 · 4.1<br>Manual page refs are to the Omni-eX v3.10 PDF</div>
+  </div>
+</header>
+
+<nav class="toc"><a href="#big">1 Big picture</a><a href="#phase">2 A phase's life</a><a href="#loop">3 A car on a loop</a><a href="#t21">4 Sheet 2.1</a><a href="#gap">5 Gap reduction</a><a href="#t41">6 Sheet 4.1</a><a href="#t22">7 Sheet 2.2</a><a href="#ring">8 Ring &amp; barrier</a><a href="#check">9 Self-check</a></nav>
+
+<!-- 1 -->
+<section id="big">
+<div>
+  <h2>1. The controller does one thing, over and over</h2>
+  <p>It gives the green to a phase, ends that green safely, and moves to the next phase that has demand. Every phase runs the same cycle:</p>
+  <p style="font-size:17px"><span class="g">GREEN</span> → <span class="y">YELLOW</span> → <span class="r">RED CLEARANCE</span> → next phase with a call</p>
+  <p>Programming the controller means answering four questions. The timing sheets are those questions, one menu screen per sheet.</p>
+  <div class="wrap"><table>
+    <tr><th>Question</th><th>Sheets</th><th>Menu</th></tr>
+    <tr><td>Which phases exist, and which can run together?</td><td>1.4, 2.3, 2.4, 2.5</td><td>Unit › Startup › Channel · Phases › Sequence / Enable / Concurrency</td></tr>
+    <tr><td><b>How long</b> is each part of each phase?</td><td><b>2.1 Phase Timing</b></td><td>Phases › Phase Timings</td></tr>
+    <tr><td>How does each phase <b>behave</b>? (recalls, omits)</td><td><b>2.2 Phase Options</b></td><td>Phases › Phase Options</td></tr>
+    <tr><td>What do the <b>detectors</b> tell it?</td><td><b>4.1 Vehicle Det</b>, 4.2 Ped Det</td><td>Detectors › Vehicle / Pedestrian</td></tr>
+  </table></div>
+  <div class="key"><b>Fill order:</b> phases &amp; rings (2.4/2.5) → detectors (4.1) → timing (2.1) → options (2.2). Leave advanced rows at 0 unless given values.</div>
+  <div class="key"><b>"/10" in a row name</b> means the value is in tenths of a second. Pass/10 = 3.5 s may be entered as <code>35</code>.</div>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 2 -->
+<section id="phase" class="pb">
+<div>
+  <h2>2. The life of one phase (actuated operation)</h2>
+  <p class="path">Uses the Min Grn, Pass/10, Max 1, Yel/10 and Red/10 rows of sheet 2.1</p>
+  <figure>
+  <svg class="fc" viewBox="0 0 660 820" role="img" aria-label="Flowchart: a phase waits in red until called, times minimum green, extends while cars arrive within the passage time, ends by gap out or max out once another phase is calling, then times yellow and red clearance.">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+      <!-- nodes -->
+      <rect x="160" y="14" width="220" height="44" rx="22"/>
+      <path d="M270 92 L380 132 L270 172 L160 132 Z"/>
+      <rect x="160" y="200" width="220" height="50" rx="4"/>
+      <rect x="140" y="278" width="260" height="78" rx="4" stroke="var(--grn)" stroke-width="3"/>
+      <path d="M270 384 L370 420 L270 456 L170 420 Z"/>
+      <path d="M270 484 L380 524 L270 564 L160 524 Z"/>
+      <path d="M520 484 L630 524 L520 564 L410 524 Z"/>
+      <path d="M270 592 L390 632 L270 672 L150 632 Z"/>
+      <rect x="160" y="700" width="220" height="40" rx="4" stroke="var(--yel)" stroke-width="3"/>
+      <rect x="160" y="756" width="220" height="40" rx="4" stroke="var(--red)" stroke-width="3"/>
+      <rect x="440" y="608" width="190" height="48" rx="4" stroke-dasharray="5 4"/>
+      <!-- arrows main -->
+      <path d="M270 58V90" marker-end="url(#a)"/>
+      <path d="M270 172V198" marker-end="url(#a)"/>
+      <path d="M270 250V276" marker-end="url(#a)"/>
+      <path d="M270 356V382" marker-end="url(#a)"/>
+      <path d="M270 456V482" marker-end="url(#a)"/>
+      <path d="M270 564V590" marker-end="url(#a)"/>
+      <path d="M270 672V698" marker-end="url(#a)"/>
+      <path d="M270 740V754" marker-end="url(#a)"/>
+      <!-- no call loop -->
+      <path d="M380 132H440V36H382" marker-end="url(#a)"/>
+      <!-- min not done loop -->
+      <path d="M170 420H110V317H138" marker-end="url(#a)"/>
+      <!-- gap no -> max -->
+      <path d="M380 524H408" marker-end="url(#a)"/>
+      <!-- max no -> back to gap top -->
+      <path d="M520 484V470H274" marker-end="url(#a)"/>
+      <!-- max yes -> conflicting -->
+      <path d="M520 564V578H274" marker-end="url(#a)"/>
+      <!-- conflicting no -> rest -->
+      <path d="M390 632H438" marker-end="url(#a)"/>
+      <path d="M630 632H648V470H520" stroke-dasharray="5 4"/>
+      <!-- end -> back to top -->
+      <path d="M160 776H40V36H158" marker-end="url(#a)"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="270" y="41" font-weight="700">Phase is red, waiting</text>
+      <text x="270" y="128" font-weight="700">Is there a call?</text>
+      <text x="270" y="145" font-size="11.5">loop · ped button · recall</text>
+      <text x="270" y="221">Waits its turn in the ring</text>
+      <text x="270" y="238" font-size="11.5">(sequence order, barrier)</text>
+      <text x="270" y="300" font-weight="800" fill="var(--grn)">GREEN STARTS</text>
+      <text x="270" y="318" font-size="12">Min Grn starts counting down</text>
+      <text x="270" y="334" font-size="12">Max 1 counts only while another</text>
+      <text x="270" y="349" font-size="12">phase has a call</text>
+      <text x="270" y="424" font-weight="700">Min Grn done?</text>
+      <text x="270" y="520" font-weight="700">Gapped out?</text>
+      <text x="270" y="537" font-size="11.5">no car for Pass/10 sec</text>
+      <text x="520" y="520" font-weight="700">Maxed out?</text>
+      <text x="520" y="537" font-size="11.5">Max 1 reached</text>
+      <text x="270" y="628" font-weight="700">Another phase</text>
+      <text x="270" y="645" font-weight="700">calling?</text>
+      <text x="535" y="629" font-weight="700">Rest in green</text>
+      <text x="535" y="646" font-size="11.5">holds until a call comes</text>
+      <text x="270" y="725" font-weight="800" fill="#b07d00">YELLOW · Yel/10</text>
+      <text x="270" y="781" font-weight="800" fill="var(--red)">RED CLEARANCE · Red/10</text>
+    </g>
+    <g font-size="12" font-weight="700">
+      <text x="388" y="124">no</text>
+      <text x="276" y="188">yes</text>
+      <text x="116" y="440">no: keep timing</text>
+      <text x="262" y="478" text-anchor="end">yes</text>
+      <text x="384" y="516">no</text>
+      <text x="262" y="586" text-anchor="end">yes</text>
+      <text x="528" y="464">no: keep extending</text>
+      <text x="528" y="594">yes</text>
+      <text x="396" y="624">no</text>
+      <text x="276" y="690">yes</text>
+      <text x="48" y="420" transform="rotate(-90 48 420)" text-anchor="middle">next called phase goes green; this one returns to the top</text>
+    </g>
+      </svg>
+  <figcaption>Green ends one of two ways: <b>gap out</b> (traffic thinned) or <b>max out</b> (a busy approach hit its ceiling while another phase waited). With nobody waiting anywhere, the phase rests in green. If a pedestrian was served, the green also can't end before Walk + Ped Clr finish.</figcaption>
+  </figure>
+  <div class="key"><b>Passage timing detail:</b> the passage timer runs <i>at the same time</i> as Min Grn. At the end of Min Grn, if no car has arrived within Pass/10, the phase is already gapped out.</div>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 3 -->
+<section id="loop" class="pb">
+<div>
+  <h2>3. What happens when a car crosses a loop</h2>
+  <p class="path">Uses the Call Phase, Call, Passage, Delay, Extend and Lock rows of sheet 4.1</p>
+  <figure>
+  <svg class="fc2" viewBox="0 0 660 600" role="img" aria-label="Flowchart: a detector actuation is ignored if Call Phase is 0. If its phase is green and Passage is on, it resets the passage timer. If its phase is not green, the car must outlast Delay, then Call places a call, which is kept if locking or dropped when the car leaves if non-locking.">
+    <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.6">
+      <rect x="230" y="10" width="200" height="40" rx="20"/>
+      <path d="M330 76 L430 108 L330 140 L230 108 Z"/>
+      <rect x="470" y="88" width="170" height="40" rx="4" stroke-dasharray="5 4"/>
+      <path d="M330 166 L440 200 L330 234 L220 200 Z"/>
+      <!-- green branch left -->
+      <path d="M140 270 L240 302 L140 334 L40 302 Z"/>
+      <rect x="20" y="364" width="240" height="88" rx="4" stroke="var(--grn)" stroke-width="3"/>
+      <rect x="20" y="480" width="240" height="40" rx="4" stroke-dasharray="5 4"/>
+      <!-- red branch right -->
+      <path d="M500 270 L620 302 L500 334 L380 302 Z"/>
+      <rect x="520" y="352" width="130" height="50" rx="4" stroke-dasharray="5 4"/>
+      <path d="M440 366 L520 392 L440 418 L360 392 Z" />
+      <rect x="350" y="440" width="180" height="36" rx="4" stroke="var(--blu)" stroke-width="3"/>
+      <path d="M440 494 L520 516 L440 538 L360 516 Z"/>
+      <!-- arrows -->
+      <path d="M330 50V74" marker-end="url(#b)"/>
+      <path d="M430 108H468" marker-end="url(#b)"/>
+      <path d="M330 140V164" marker-end="url(#b)"/>
+      <path d="M220 200H140V268" marker-end="url(#b)"/>
+      <path d="M440 200H500V268" marker-end="url(#b)"/>
+      <path d="M140 334V362" marker-end="url(#b)"/>
+      <path d="M40 302H10V500H18" marker-end="url(#b)"/>
+      <path d="M560 334V350" marker-end="url(#b)"/>
+      <path d="M440 334V364" marker-end="url(#b)"/>
+      <path d="M440 418V438" marker-end="url(#b)"/>
+      <path d="M440 476V492" marker-end="url(#b)"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="330" y="35" font-weight="700">Car on the loop</text>
+      <text x="330" y="112" font-weight="700">Call Phase = 0?</text>
+      <text x="555" y="113">Ignored: det is off</text>
+      <text x="330" y="196" font-weight="700">Is its phase</text>
+      <text x="330" y="212" font-weight="700">green now?</text>
+      <text x="140" y="306" font-weight="700">Passage = Y?</text>
+      <text x="140" y="386" font-weight="700" fill="var(--grn)">EXTENDS THE GREEN</text>
+      <text x="140" y="404" font-size="12">holds the passage timer reset</text>
+      <text x="140" y="420" font-size="12">while the car is on the loop;</text>
+      <text x="140" y="436" font-size="12">Extend stretches it after</text>
+      <text x="140" y="505">No effect on the green</text>
+      <text x="500" y="298" font-weight="700">Stays longer</text>
+      <text x="500" y="314" font-weight="700">than Delay?</text>
+      <text x="585" y="373" font-size="12">No call</text>
+      <text x="585" y="390" font-size="11">(right-on-red left)</text>
+      <text x="440" y="396" font-weight="700">Call = Y?</text>
+      <text x="440" y="463" font-weight="700" fill="var(--blu)">CALL PLACED</text>
+      <text x="440" y="520" font-weight="700" font-size="12">Locking?</text>
+    </g>
+    <g font-size="12" font-weight="700">
+      <text x="438" y="100">yes</text><text x="336" y="158">no</text>
+      <text x="180" y="192">yes (green)</text><text x="448" y="192">no (red / yellow)</text>
+      <text x="146" y="352">yes</text><text x="14" y="294">no</text>
+      <text x="566" y="346">no</text><text x="446" y="352">yes</text><text x="446" y="432">yes</text>
+    </g>
+    <g font-size="12" text-anchor="start">
+      <text x="300" y="566">yes (locking): call kept until the phase is served</text>
+      <text x="300" y="584">no (non-locking): call drops when the car leaves</text>
+    </g>
+  </svg>
+  <figcaption>A loop has two jobs, chosen by its phase's color: <b>red → place a call</b>, <b>green → extend</b>. Advance loops lock, because the car leaves the loop before reaching the stop line. Stop-line loops are usually non-locking, because the car sits on the loop.</figcaption>
+  </figure>
+  <div class="key"><b>Recall</b> (sheet 2.2) is a call with no car at all. <i>Min Veh Recall</i> on the main street (Ø2, Ø6) sends the signal back to the main street when the side street is empty.</div>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 4 -->
+<section id="t21">
+<div>
+  <h2>4. Sheet 2.1: Phase Timing, row by row</h2>
+  <p class="path">Main Menu › Phases › Phase Timings › Set 1 · manual pp. 108–113</p>
+  <div class="wrap"><table>
+    <tr><th>Row</th><th>Meaning</th><th>How to pick it</th></tr>
+    <tr><td><b>Min Grn</b></td><td>Guaranteed green; cannot be cut short</td><td>Lefts ≈ 4–6 s · main thru ≈ 8–12 s · side between</td></tr>
+    <tr><td><b>Pass/10</b></td><td>Gap timer, reset by each car. When it runs out, the phase gaps out</td><td>Stop-line loops ≈ 2–3 s. Bigger = more patient</td></tr>
+    <tr><td><b>Max 1</b></td><td>Green ceiling. Counts only while another phase has a call</td><td>Main thru largest, lefts smallest</td></tr>
+    <tr><td>Max 2–4</td><td>Alternate ceilings chosen by coordination or time of day</td><td>0 unless given</td></tr>
+    <tr><td><b>Yel/10</b></td><td>Yellow change</td><td>CA MUTCD Table 4D-101(CA), by 85th-percentile speed: 25→3.0 · 30→3.2 · 35→3.6 · 40→3.9 · 45→4.3. Only the posted speed known? Add 7 mph first (10 at ≤25 mph): 35 posted → 4.1 s</td></tr>
+    <tr><td><b>Red/10</b></td><td>All-red clearance after yellow</td><td>Often 0.5–1.0 s in class work</td></tr>
+    <tr><td><b>Walk</b></td><td>Walking-person display. 0 = no ped service</td><td>Usually 7 s minimum</td></tr>
+    <tr><td><b>Ped Clr</b></td><td>Flashing don't walk</td><td>Crosswalk length ÷ 3.5 ft/s, rounded up</td></tr>
+    <tr><td>Addin/10, Max Init</td><td>Variable initial: lengthens min green by cars counted on red</td><td>0 unless using advance-loop variable initial</td></tr>
+    <tr><td>TBR, CBR, TTR, Reduce/10, Min Gp/10</td><td>Gap reduction (section 5)</td><td>0 = off</td></tr>
+    <tr><td>DM STP/10</td><td>Dynamic max step</td><td>0</td></tr>
+    <tr><td>Red Rv/10, CS Min, Alt Ps/Walk/Pdclr, Adv Walk, Dly Walk, St Dly/10, Grn Cl/10</td><td>Specialty: red revert, conditional service, alternate times, leading ped interval, delayed walk, start delay, green clearance</td><td>0</td></tr>
+  </table></div>
+  <h3>Example sheet for this intersection (sample values, not answers)</h3>
+  <div class="wrap"><table>
+    <tr><th>Row</th><th class="c">Ø1</th><th class="c">Ø2</th><th class="c">Ø3</th><th class="c">Ø4</th><th class="c">Ø5</th><th class="c">Ø6</th><th class="c">Ø7</th><th class="c">Ø8</th></tr>
+    <tr><td>Min Grn</td><td class="c">5</td><td class="c">10</td><td class="c">7</td><td class="c">7</td><td class="c">5</td><td class="c">10</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td>Pass/10</td><td class="c">2.0</td><td class="c">3.0</td><td class="c">2.5</td><td class="c">2.5</td><td class="c">2.0</td><td class="c">3.0</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td>Max 1</td><td class="c">15</td><td class="c">40</td><td class="c">25</td><td class="c">25</td><td class="c">15</td><td class="c">40</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td>Yel/10</td><td class="c">3.0</td><td class="c">4.1</td><td class="c">3.7</td><td class="c">3.7</td><td class="c">3.0</td><td class="c">4.1</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td>Red/10</td><td class="c">1.0</td><td class="c">1.0</td><td class="c">1.0</td><td class="c">1.0</td><td class="c">1.0</td><td class="c">1.0</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td>Walk</td><td class="c">0</td><td class="c">7</td><td class="c">7</td><td class="c">7</td><td class="c">0</td><td class="c">7</td><td class="c">0</td><td class="c">0</td></tr>
+    <tr><td>Ped Clr</td><td class="c">0</td><td class="c">18</td><td class="c">23</td><td class="c">23</td><td class="c">0</td><td class="c">18</td><td class="c">0</td><td class="c">0</td></tr>
+  </table></div>
+  <p style="font-size:13px;color:var(--mute)">Assumes 35 mph posted on Long Beach Blvd (42 mph for the table, 4.1 s) and 30 mph posted on Indianapolis (37 mph, 3.7 s); protected lefts at the 25 mph value, 3.0 s. Ped Clr assumes a 60 ft crossing for 2P/6P and 80 ft for 3P/4P; the newer MUTCD also adds a short steady Don't Walk buffer after the flashing Don't Walk (see the syllabus study guide, topic D). Replace with your instructor's values.</p>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 5 -->
+<section id="gap">
+<div>
+  <h2>5. Gap reduction and Reduce/10</h2>
+  <p>Gap reduction makes the controller less patient as time goes on, but only while a car on another phase is waiting. Early in the green a long gap lets the queue clear. Later, stragglers can't hold the green forever.</p>
+  <div class="wrap"><table>
+    <tr><th>Entry</th><th>Meaning</th></tr>
+    <tr><td><b>TBR</b></td><td>Time before reduction starts. Counts only while a conflicting call exists</td></tr>
+    <tr><td><b>CBR</b></td><td>Or start after this many cars, whichever comes first</td></tr>
+    <tr><td><b>TTR</b></td><td>Seconds to shrink the gap from Pass down to Min Gap</td></tr>
+    <tr><td><b>Min Gp/10</b></td><td>Floor for the gap. Ignored if TBR = 0</td></tr>
+    <tr><td><b>Reduce/10</b></td><td><b>Step size.</b> 0 = smooth (linear). A value = drops in steps of that size, still reaching Min Gap at the end of TTR</td></tr>
+  </table></div>
+  <div class="two">
+  <div>
+  <h3>Worked example</h3>
+  <p>Pass 4.0 · Min Gap 2.0 · TBR 15 · TTR 10 · cross-street car waiting from t = 0</p>
+  <table>
+    <tr><th>t (s)</th><th class="c">Reduce 0</th><th class="c">Reduce 0.5</th></tr>
+    <tr><td>0–15</td><td class="c">4.0</td><td class="c">4.0</td></tr>
+    <tr><td>17.5</td><td class="c">3.5</td><td class="c">3.5</td></tr>
+    <tr><td>20</td><td class="c">3.0</td><td class="c">3.0</td></tr>
+    <tr><td>21</td><td class="c">2.8</td><td class="c">3.0</td></tr>
+    <tr><td>22.5</td><td class="c">2.5</td><td class="c">2.5</td></tr>
+    <tr><td>25+</td><td class="c">2.0</td><td class="c">2.0</td></tr>
+  </table>
+  </div>
+  <figure>
+  <svg style="max-width:340px" viewBox="0 0 320 220" role="img" aria-label="Allowed gap versus time: flat at 4.0 seconds until 15, then falling to 2.0 by 25, as a straight line for Reduce 0 and as steps for Reduce 0.5.">
+    <g stroke="currentColor" fill="none" stroke-width="1.2">
+      <path d="M40 20V180H310"/>
+      <path d="M40 40H160L240 120H305" stroke="var(--blu)" stroke-width="2.5"/>
+      <path d="M40 44H160V44H180V64H200V84H220V104H240V124H305" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 3"/>
+    </g>
+    <g font-size="11">
+      <text x="34" y="44" text-anchor="end">4.0</text><text x="34" y="124" text-anchor="end">2.0</text>
+      <text x="40" y="196" text-anchor="middle">0</text><text x="160" y="196" text-anchor="middle">15</text><text x="240" y="196" text-anchor="middle">25 s</text>
+      <text x="100" y="34" fill="var(--blu)">Reduce 0 (smooth)</text>
+      <text x="246" y="150" fill="var(--red)">Reduce 0.5</text>
+      <text x="246" y="164" fill="var(--red)">(steps)</text>
+      <text x="96" y="214" text-anchor="middle">TBR</text><text x="200" y="214" text-anchor="middle">TTR</text>
+    </g>
+  </svg>
+  <figcaption>Allowed gap over the green. If the waiting call goes away, reduction resets.</figcaption>
+  </figure>
+  </div>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 6 -->
+<section id="t41" class="pb">
+<div>
+  <h2>6. Sheet 4.1: Vehicle detectors</h2>
+  <p class="path">Main Menu › Detectors › Vehicle Detector › Set 1 · manual pp. 158–160</p>
+  <div class="two">
+  <figure class="nobreak">
+  <svg style="max-width:280px" viewBox="0 0 300 120" role="img" aria-label="Decoding the designation 2I2L: phase 2, I input file, slot 2, lower channel.">
+    <g font-size="40" font-weight="800" text-anchor="middle"><text x="60" y="50">2</text><text x="120" y="50">I</text><text x="180" y="50">2</text><text x="240" y="50">L</text></g>
+    <g stroke="currentColor" stroke-width="1.2"><path d="M60 58V72"/><path d="M120 58V72"/><path d="M180 58V72"/><path d="M240 58V72"/></g>
+    <g font-size="12" text-anchor="middle"><text x="60" y="88">phase</text><text x="120" y="88">input file</text><text x="120" y="102">I or J</text><text x="180" y="88">slot</text><text x="240" y="88">channel</text><text x="240" y="102">Upper / Lower</text></g>
+  </svg>
+  <figcaption>Sheet 4.1 headers are the fixed Caltrans slot map. Det 3 is always slot I2-Lower.</figcaption>
+  </figure>
+  <div class="key warn" style="margin-top:0"><b>The key idea of this sheet:</b> the Call Phase row sends any slot to any phase. Here the Ø3 loops sit in slots J6/J8, which the default map labels Ø8. Because this intersection is split phased and Ø8 isn't used, enter Call Phase <b>3</b>.</div>
+  </div>
+  <div class="wrap"><table>
+    <tr><th class="c">Det</th><th>Sheet header</th><th>Plan loop</th><th>Where</th><th class="c">Call Ph</th><th class="c">Lock</th></tr>
+    <tr><td class="c">1</td><td>Ø1-1I1U&amp;L</td><td>1I1U</td><td>Ø1 left pocket, stop line</td><td class="c">1</td><td class="c">N</td></tr>
+    <tr><td class="c">2</td><td>Ø2-2I2U</td><td>2I2U</td><td>Ø2 advance, 345'</td><td class="c">2</td><td class="c">Y</td></tr>
+    <tr><td class="c">3</td><td>Ø2-2I2L</td><td>2I2L</td><td>Ø2 advance, 345'</td><td class="c">2</td><td class="c">Y</td></tr>
+    <tr><td class="c">4</td><td>Ø2-2I3U</td><td>2I3U</td><td>Ø2 advance, 345'</td><td class="c">2</td><td class="c">Y</td></tr>
+    <tr><td class="c">8</td><td>Ø4-4I6U</td><td>4I6U</td><td>Ø4 advance, ~85'</td><td class="c">4</td><td class="c">Y</td></tr>
+    <tr><td class="c">12</td><td>Ø4-4I8U&amp;L</td><td>4I8U + 4I8L</td><td>Ø4 stop line</td><td class="c">4</td><td class="c">N</td></tr>
+    <tr><td class="c">13</td><td>Ø1-1I9U</td><td>1I9U</td><td>Ø1 pocket, set back</td><td class="c">1</td><td class="c">N</td></tr>
+    <tr><td class="c">15</td><td>Ø5-5J1U&amp;L</td><td>5J1U</td><td>Ø5 left pocket, stop line</td><td class="c">5</td><td class="c">N</td></tr>
+    <tr><td class="c">16</td><td>Ø6-6J2U</td><td>6J2U</td><td>Ø6 advance, 345'</td><td class="c">6</td><td class="c">Y</td></tr>
+    <tr><td class="c">17</td><td>Ø6-6J2L</td><td>6J2L</td><td>Ø6 advance, 345'</td><td class="c">6</td><td class="c">Y</td></tr>
+    <tr><td class="c">18</td><td>Ø6-6J3U</td><td>"6L3U" (likely typo)</td><td>Ø6 advance, 345'</td><td class="c">6</td><td class="c">Y</td></tr>
+    <tr><td class="c">22</td><td>Ø8-8J6U</td><td><b>3J6U</b></td><td>Ø3 advance, ~87'</td><td class="c"><b>3</b></td><td class="c">Y</td></tr>
+    <tr><td class="c">23</td><td>Ø8-8J6L</td><td><b>3J6L</b></td><td>Ø3 advance, ~87'</td><td class="c"><b>3</b></td><td class="c">Y</td></tr>
+    <tr><td class="c">26</td><td>Ø8-8J8U&amp;L</td><td><b>3J8U + 3J8L</b></td><td>Ø3 stop line</td><td class="c"><b>3</b></td><td class="c">N</td></tr>
+    <tr><td class="c">27</td><td>Ø5-5J9U</td><td>5J9U</td><td>Ø5 pocket, set back</td><td class="c">5</td><td class="c">N</td></tr>
+    <tr><td class="c">others</td><td colspan="3">5, 6, 7, 9, 10, 11, 14, 19, 20, 21, 24, 25, 28–32: not on the plan</td><td class="c">0</td><td class="c">–</td></tr>
+  </table></div>
+  <div class="wrap"><table>
+    <tr><th>Row</th><th>Meaning</th><th>Typical entry</th></tr>
+    <tr><td>Switch Phase</td><td>Sends actuations to another phase while this one is red and that one is green (permissive lefts)</td><td>0</td></tr>
+    <tr><td><b>Call</b></td><td>Places a call when the phase isn't green</td><td>Y</td></tr>
+    <tr><td><b>Passage</b></td><td>Resets the passage timer when the phase is green</td><td>Y</td></tr>
+    <tr><td>Added Init</td><td>Counts cars on yellow/red for variable initial</td><td>N (Y with Addin/Max Init)</td></tr>
+    <tr><td>Queue / Queue Limit</td><td>Extend only until the first gap or the limit</td><td>N / 0</td></tr>
+    <tr><td><b>Yellow / Red Lock</b></td><td>Keeps the call after the car leaves</td><td>Advance loops Y · stop-line N</td></tr>
+    <tr><td>Volume / Occupancy</td><td>Data collection</td><td>N</td></tr>
+    <tr><td><b>Delay</b></td><td>Car must sit this long (on red) before it counts</td><td>0; right-turn lanes 5–10 s</td></tr>
+    <tr><td>Extend</td><td>Stretches each actuation after the car leaves (green only)</td><td>0</td></tr>
+  </table></div>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 7 -->
+<section id="t22">
+<div>
+  <h2>7. Sheet 2.2: Phase options</h2>
+  <p class="path">Main Menu › Phases › Phase Options › Set 1 · manual pp. 115–120 · mark an X under each phase that gets the option</p>
+  <p>2.1 sets <i>how long</i>. 2.2 sets <i>how the phase behaves</i>, mostly what happens when no car is on any loop.</p>
+  <div class="wrap"><table>
+    <tr><th>Option</th><th>What it does</th><th>This intersection</th></tr>
+    <tr><td>Phase Omit</td><td>Ignore the phase entirely</td><td>none (7, 8 already disabled on 2.4)</td></tr>
+    <tr><td>Ped Omit</td><td>Ignore the phase's ped service</td><td>1, 5 optional (Walk = 0 already)</td></tr>
+    <tr><td><b>Min Veh Recall</b></td><td>Permanent vehicle call. The phase is served every cycle for at least Min Grn</td><td><b>2, 6</b></td></tr>
+    <tr><td>Max Veh Recall</td><td>Max timer always runs, so the phase times to Max every cycle (fixed-time behavior)</td><td>none</td></tr>
+    <tr><td>Soft Veh Recall</td><td>Calls the phase only when nothing else is calling</td><td>none</td></tr>
+    <tr><td>Ped Recall</td><td>Permanent ped call: Walk + FDW every cycle, no button needed</td><td>none (push buttons)</td></tr>
+    <tr><td>Ped Recycle</td><td>Re-serves ped in coordination</td><td>none</td></tr>
+    <tr><td>Cond Service</td><td>Lets a leading left run again if the other ring has time left</td><td>none</td></tr>
+    <tr><td>Detector Lock</td><td>Forces <i>every</i> loop on the phase to lock</td><td>none: set locking per loop on 4.1</td></tr>
+    <tr><td><b>Dual Entry</b></td><td>When crossing the barrier, start this phase even if its ring has no call, so the rings stay paired</td><td><b>2, 6</b></td></tr>
+    <tr><td>Simultaneous Gap</td><td>Phases at a barrier must be gapped out together to cross</td><td>usually on for used phases; check the default</td></tr>
+    <tr><td>Guarantee Pass</td><td>With gap reduction, finish the full passage after a reduced-gap decision</td><td>none</td></tr>
+    <tr><td>Add Initial Calc</td><td>Variable initial uses the busiest loop instead of the sum</td><td>none</td></tr>
+    <tr><td>Walk Rest</td><td>Rest in Walk instead of green when nothing is calling</td><td>none</td></tr>
+    <tr><td>Red Rest</td><td>Rest in all-red; first approach to arrive gets green</td><td>none</td></tr>
+    <tr><td>Flash Entry / Exit</td><td>Phases served going into / coming out of planned flash</td><td>often 2, 6; ask</td></tr>
+    <tr><td>CNA-1, CNA-2</td><td>Call to non-actuated (coordination inputs)</td><td>none</td></tr>
+    <tr><td>No Backup</td><td>Prevents the yellow trap with protected/permissive lefts</td><td>none (protected lefts)</td></tr>
+    <tr><td>Max Walk · Max Extension · Sequential Timing · No Min Yellow · FDW Ped Recycle</td><td>Special timing variants</td><td>none</td></tr>
+  </table></div>
+  <div class="key"><b>Why recall matters:</b> without Min Veh Recall on 2 and 6, an empty intersection rests in whatever phase ran last, possibly the side street. A main-street driver then has to hit an advance loop to get the green back.</div>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 8 -->
+<section id="ring">
+<div>
+  <h2>8. Ring and barrier for this intersection</h2>
+  <figure>
+  <svg viewBox="0 0 640 170" role="img" aria-label="Ring and barrier diagram: Ring 1 runs phase 1 then 2, crosses the barrier, then 3 then 4. Ring 2 runs 5 then 6, then has nothing in the second barrier because 7 and 8 are not used.">
+    <g font-size="13" font-weight="700"><text x="0" y="58">Ring 1</text><text x="0" y="118">Ring 2</text></g>
+    <g stroke="currentColor" stroke-width="1.5" fill="none">
+      <rect x="70" y="35" width="90" height="36"/><rect x="160" y="35" width="190" height="36" stroke="var(--grn)" stroke-width="3"/>
+      <rect x="350" y="35" width="135" height="36"/><rect x="485" y="35" width="135" height="36"/>
+      <rect x="70" y="95" width="90" height="36"/><rect x="160" y="95" width="190" height="36" stroke="var(--grn)" stroke-width="3"/>
+      <rect x="350" y="95" width="270" height="36" stroke-dasharray="4 4"/>
+      <path d="M350 20V150" stroke-width="4"/><path d="M620 20V150" stroke-width="4"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="115" y="58">Ø1 ←</text><text x="255" y="58">Ø2 → (ped)</text><text x="417" y="58">Ø3 NB (ped)</text><text x="552" y="58">Ø4 SB (ped)</text>
+      <text x="115" y="118">Ø5 ←</text><text x="255" y="118">Ø6 ← (ped)</text><text x="485" y="118">Ø7, Ø8 not used</text>
+      <text x="350" y="14" font-size="11">barrier</text><text x="620" y="14" font-size="11" text-anchor="end">barrier</text>
+      <text x="255" y="166" font-size="11">Long Beach Blvd: recall + dual entry on 2, 6</text>
+      <text x="485" y="166" font-size="11">Indianapolis: split phased</text>
+    </g>
+  </svg>
+  <figcaption>Phases in the same column across rings can run together (1+5, 1+6, 2+5, 2+6). Both rings cross a barrier at the same moment: a ring that is ready early holds its green until the other ring is ready too.</figcaption>
+  </figure>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 9 -->
+<section id="check" class="pb">
+<div>
+  <h2>9. Self-check</h2>
+  <ol class="q">
+    <li>A sheet row is called <b>Yel/10</b>. What do you enter for a 3.6 s yellow if the controller stores tenths?</li>
+    <li>Pass/10 = 3.0 s, Min Grn already done. Cars hit the loop at t = 12.0 and t = 14.5, then no more. When does the phase gap out?</li>
+    <li>At 2 a.m. Ø2 is green and nobody is on the side street. Why isn't Max 1 counting down?</li>
+    <li>The Ø3 loops are in slots labeled Ø8 on sheet 4.1. What goes in their Call Phase row, and why?</li>
+    <li>Should the 345' advance loops on Long Beach Blvd be locking or non-locking? Why?</li>
+    <li>Gap reduction: Pass 4.0, Min Gap 2.0, TBR 15, TTR 10, Reduce/10 = 0.5. What is the allowed gap at t = 21 s? What would it be with Reduce = 0?</li>
+    <li>Ø4 has a ped call. Min Grn 7, Walk 7, Ped Clr 23. What is the shortest possible Ø4 green?</li>
+    <li>Min Veh Recall is removed from Ø2 and Ø6 and the intersection empties out. What does the signal show?</li>
+    <li>Ø1 gaps out but Ø6 is still extending. What does ring 1 do, and why?</li>
+  </ol>
+  <p class="ans"><b>Answers:</b> 1) 36 · 2) t = 17.5 s · 3) Max only counts while a conflicting call exists · 4) 3; Call Phase routes any slot to any phase, and Ø8 isn't used here · 5) locking; the car leaves the loop before the stop line · 6) 3.0 s stepped (drops at 17.5 and 20), 2.8 s linear · 7) about 30 s (Walk + Ped Clr) · 8) rests in the last phase served · 9) Ø1 clears and Ø2 starts; ring 1 can move within its side of the barrier while ring 2 keeps Ø6.</p>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+</div>
+</body>
+</html>
