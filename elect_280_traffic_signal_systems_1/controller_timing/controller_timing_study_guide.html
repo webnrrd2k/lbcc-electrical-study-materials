@@ -46,7 +46,8 @@ svg{max-width:100%;height:auto;display:block}
 svg text{font-family:Figtree,"Noto Sans",sans-serif;fill:currentColor}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .g{color:var(--grn);font-weight:700}.y{color:#b07d00;font-weight:700}.r{color:var(--red);font-weight:700}
-ol.q li{margin:3px 0 11px}
+ol.q li{margin:2px 0 4px}
+@media print{ol.q{font-size:13.5px}}
 .ans{font-size:13px;color:var(--mute)}
 code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
 @media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}.notes{display:none}.two{grid-template-columns:minmax(0,1fr)}header{grid-template-columns:minmax(0,1fr)}.meta{text-align:left}.lamps{justify-content:flex-start}}
@@ -76,14 +77,15 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
   <div>
     <h1>Programming the controller: timing study guide</h1>
     <p style="margin:6px 0 0">ELECT 280, Module 16 · Omni-eX on a 2070 controller · worked on Long Beach Blvd &amp; Indianapolis Ave</p>
+    <p style="margin:4px 0 0;font-size:14px">Practice every sheet in the <a href="https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html">Signal Timing Simulator</a>: one tab per sheet.</p>
   </div>
   <div>
     <div class="lamps"><i style="background:var(--red)"></i><i style="background:var(--yel)"></i><i style="background:var(--grn)"></i></div>
-    <div class="meta">Sheets 2.1 · 2.2 · 4.1<br>Manual page refs are to the Omni-eX v3.10 PDF</div>
+    <div class="meta">Sheets 1.2–1.4 · 2.1–2.5 · 4.1<br>Manual page refs are to the Omni-eX v3.10 PDF</div>
   </div>
 </header>
 
-<nav class="toc"><a href="#big">1 Big picture</a><a href="#phase">2 A phase's life</a><a href="#loop">3 A car on a loop</a><a href="#t21">4 Sheet 2.1</a><a href="#gap">5 Gap reduction</a><a href="#t41">6 Sheet 4.1</a><a href="#t22">7 Sheet 2.2</a><a href="#ring">8 Ring &amp; barrier</a><a href="#t24">9 Sheets 2.3–2.5</a><a href="#t13">10 Sheet 1.3</a><a href="#t14">11 Sheet 1.4</a><a href="#check">12 Self-check</a></nav>
+<nav class="toc"><a href="#big">1 Big picture</a><a href="#phase">2 A phase's life</a><a href="#loop">3 A car on a loop</a><a href="#t21">4 Sheet 2.1</a><a href="#gap">5 Gap reduction</a><a href="#t41">6 Sheet 4.1</a><a href="#t22">7 Sheet 2.2</a><a href="#ring">8 Ring &amp; barrier</a><a href="#t24">9 Sheets 2.3–2.5</a><a href="#t13">10 Sheet 1.3</a><a href="#t14">11 Sheet 1.4</a><a href="#t12">12 Sheet 1.2</a><a href="#check">13 Self-check</a></nav>
 
 <!-- 1 -->
 <section id="big">
@@ -96,12 +98,13 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
     <tr><th>Question</th><th>Sheets</th><th>Menu</th></tr>
     <tr><td>Which phases exist, and which can run together?</td><td>2.3, 2.4, 2.5</td><td>Phases › Sequence / Enable / Concurrency</td></tr>
     <tr><td>Which <b>heads</b> does each phase light, and what do they <b>flash</b>?</td><td><b>1.4 Channel Setup</b></td><td>Unit › Channel Setup</td></tr>
+    <tr><td>What <b>safety minimums</b> apply to every phase?</td><td><b>1.2 Unit Setup</b></td><td>Unit › Unit Setup</td></tr>
     <tr><td>How does it <b>start up</b> after a power failure?</td><td><b>1.3 Startup</b></td><td>Unit › Startup</td></tr>
     <tr><td><b>How long</b> is each part of each phase?</td><td><b>2.1 Phase Timing</b></td><td>Phases › Phase Timings</td></tr>
     <tr><td>How does each phase <b>behave</b>? (recalls, omits)</td><td><b>2.2 Phase Options</b></td><td>Phases › Phase Options</td></tr>
     <tr><td>What do the <b>detectors</b> tell it?</td><td><b>4.1 Vehicle Det</b>, 4.2 Ped Det</td><td>Detectors › Vehicle / Pedestrian</td></tr>
   </table></div>
-  <div class="key"><b>Fill order:</b> phases &amp; rings (2.4/2.5/2.3) → detectors (4.1) → timing (2.1) → options (2.2) → channels (1.4) → startup (1.3). Leave advanced rows at 0 unless given values.</div>
+  <div class="key"><b>Fill order:</b> phases &amp; rings (2.4/2.5/2.3) → detectors (4.1) → timing (2.1) → options (2.2) → channels (1.4) → startup (1.3) → unit setup (1.2). Leave advanced rows at 0 unless given values.</div>
   <div class="key"><b>"/10" in a row name</b> means the value is in tenths of a second. Pass/10 = 3.5 s may be entered as <code>35</code>.</div>
 </div>
 <div class="notes"><span>Notes</span></div>
@@ -535,9 +538,28 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
 </section>
 
 <!-- 12 -->
+<section id="t12">
+<div>
+  <h2>12. Sheet 1.2: Unit Setup</h2>
+  <p class="path">Main Menu › Unit › Unit Setup · manual pp. 74–75 · unit-wide values that apply to every phase</p>
+  <div class="wrap"><table>
+    <tr><th>Row</th><th>What it does</th><th>This intersection</th></tr>
+    <tr><td><b>Auto Ped Clear</b></td><td>Under manual control (MCE on, officer pressing Interval Advance), Yes = the flashing Don't Walk always times in full; No = Interval Advance can cut it short.</td><td><b>Yes</b></td></tr>
+    <tr><td><b>Red Revert</b></td><td>Shortest red after a yellow before the <i>same</i> phase can go green again. Stops green → yellow → green. Unit value is a floor; red clearance (2.1) counts toward it.</td><td><b>2.0 s</b> (default)</td></tr>
+    <tr><td><b>Min Yellow Time</b></td><td>Absolute minimum yellow for every phase, overlap and preempt entry (except phases with No Min Yellow on 2.2). Safety net for "/10" typos on 2.1.</td><td><b>3.0 s</b> (default; CA MUTCD minimum)</td></tr>
+    <tr><td>Texas Diamond Mode</td><td>Special phasing for a diamond interchange run by one controller. <b>Changing it starts a database initialization.</b></td><td>Disabled</td></tr>
+    <tr><td>Texas Diamond Type</td><td>3-phase, 4-phase or separate intersections. No effect while the mode is disabled.</td><td>default</td></tr>
+  </table></div>
+  <div class="key"><b>Red Revert vs Red/10:</b> Red/10 on 2.1 is red clearance before a <i>different</i> phase gets green. Red Revert is the minimum red before the <i>same</i> phase returns, for example when Ø3 ends for a Ø4 call that disappears (a car turns right on red) and Ø3 is called right back.</div>
+  <div class="key"><b>Min Yellow catches typos:</b> Yel/10 entered as <code>4</code> meaning 4 s is read as 0.4 s; Min Yellow raises it to 3.0 s. The real yellows still come from 2.1 (4.1 s on Ø2/Ø6 here).</div>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 13 -->
 <section id="check" class="pb">
 <div>
-  <h2>12. Self-check</h2>
+  <h2>13. Self-check</h2>
   <ol class="q">
     <li>A sheet row is called <b>Yel/10</b>. What do you enter for a 3.6 s yellow if the controller stores tenths?</li>
     <li>Pass/10 = 3.0 s, Min Grn already done. Cars hit the loop at t = 12.0 and t = 14.5, then no more. When does the phase gap out?</li>
@@ -554,8 +576,10 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
     <li>Why turn on Startup Veh Call for every used phase?</li>
     <li>Sheet 1.4 is left at the Caltrans default, and the NB heads are wired to load switch 11. What do NB drivers see, and why?</li>
     <li>Why are the ped channels left blank in the Flash Red and Flash Yel rows?</li>
+    <li>Yel/10 for Ø2 is entered as 0.4 s by mistake, and Min Yellow is 3.0. What yellow does the street see?</li>
+    <li>What is the difference between Red Revert (1.2) and Red/10 (2.1)?</li>
   </ol>
-  <p class="ans"><b>Answers:</b> 1) 36 · 2) t = 17.5 s · 3) Max only counts while a conflicting call exists · 4) 3; Call Phase routes any slot to any phase, and Ø8 isn't used here · 5) locking; the car leaves the loop before the stop line · 6) 3.0 s stepped (drops at 17.5 and 20), 2.8 s linear · 7) about 30 s (Walk + Ped Clr) · 8) rests in the last phase served · 9) Ø1 clears and Ø2 starts; ring 1 can move within its side of the barrier while ring 2 keeps Ø6 · 10) concurrency must be mutual; add 1 to row 5 · 11) 2.3: Ring 2 sequence 6-5 · 12) both are in Ring 1 and they conflict; startup phases must be compatible · 13) detector memory is lost at power-up, so a car already waiting on a non-locking loop could be skipped · 14) dark heads: channel 11 is driven by Ø8, which isn't enabled; set its source to 3 · 15) ped heads should be dark during flash.</p>
+  <p class="ans"><b>Answers:</b> 1) 36 · 2) t = 17.5 s · 3) Max only counts while a conflicting call exists · 4) 3; Call Phase routes any slot to any phase, and Ø8 isn't used here · 5) locking; the car leaves the loop before the stop line · 6) 3.0 s stepped (drops at 17.5 and 20), 2.8 s linear · 7) about 30 s (Walk + Ped Clr) · 8) rests in the last phase served · 9) Ø1 clears and Ø2 starts; ring 1 can move within its side of the barrier while ring 2 keeps Ø6 · 10) concurrency must be mutual; add 1 to row 5 · 11) 2.3: Ring 2 sequence 6-5 · 12) both are in Ring 1 and they conflict; startup phases must be compatible · 13) detector memory is lost at power-up, so a car already waiting on a non-locking loop could be skipped · 14) dark heads: channel 11 is driven by Ø8, which isn't enabled; set its source to 3 · 15) ped heads should be dark during flash · 16) 3.0 s (still too short for 35 mph: fix 2.1 to 4.1) · 17) Red/10 = red before a different phase; Red Revert = minimum red before the same phase returns.</p>
 </div>
 <div class="notes"><span>Notes</span></div>
 </section>
