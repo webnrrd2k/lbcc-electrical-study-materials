@@ -56,6 +56,10 @@ Study any deck on its page, on the [flashcard study page](https://webnrrd2k.gith
 
 [103 cards](flashcards/concepts/) covering the whole course in 10 topics: phase numbering, the ring diagram and timing intervals, plans, pedestrian timing, loop detectors, the 332 cabinet, load switches and flash, the 210 monitor, conduit and grounding, and safety. Code values are checked against the CA MUTCD 2026.
 
+### Controller timing (Module 16)
+
+[79 cards](flashcards/controller_timing/) on programming the controller, one section per timing sheet: phase timing (2.1), gap reduction and Reduce/10, vehicle detectors (4.1), phase options (2.2), rings, barriers and concurrency (2.3–2.5), startup (1.3), channel setup (1.4), unit setup (1.2), and the worked values for Long Beach Blvd & Indianapolis Ave. They follow the [controller timing study guide](controller_timing/controller_timing_study_guide.pdf), and you can try every sheet in the [simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html).
+
 ### Caltrans plan symbols
 
 Picture-front flashcards made from the legend in the 2018 Caltrans Electrical Standard Plans. Each card shows a symbol, and the back says what it is. Most symbols come in pairs, **new** and **existing**, because telling them apart on a plan matters.
@@ -95,6 +99,7 @@ elect_280_traffic_signal_systems_1/
 ├── controller_timing/             (Module 16 study guide and signal timing simulator)
 └── flashcards/
     ├── concepts/                  (103 cards)
+    ├── controller_timing/         (79 cards)
     ├── caltrans_legend_symbols/   (71 cards)
     ├── plan_abbreviations/        (20 cards)
     ├── standard_electroliers/     (22 cards)

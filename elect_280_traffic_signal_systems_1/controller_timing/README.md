@@ -49,6 +49,12 @@ It's a teaching model, not a full controller: there's no coordination, overlaps,
 
 ---
 
+## Flashcards
+
+**[Controller timing flashcards](../flashcards/controller_timing/)**: 79 cards covering every section of the study guide, including sheets 1.2, 1.3 and 1.4. [Study them online](https://webnrrd2k.github.io/lbcc-electrical-study-materials/flashcards/?deck=e280-controller), or download them for Anki, Quizlet or Emacs org-drill.
+
+---
+
 ## Files
 
 ```

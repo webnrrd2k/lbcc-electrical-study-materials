@@ -227,6 +227,27 @@
   },
   {
    "class": "ELECT 280",
+   "deck": "Controller Timing",
+   "deck_id": "e280-controller",
+   "order": 0.5,
+   "format": "text",
+   "path": "elect_280_traffic_signal_systems_1/flashcards/controller_timing/controller_timing.json",
+   "cards": 79,
+   "sections": [
+    "1. The big picture",
+    "2. Sheet 2.1: Phase timing",
+    "3. Gap reduction (Reduce/10)",
+    "4. Sheet 4.1: Vehicle detectors",
+    "5. Sheet 2.2: Phase options",
+    "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+    "7. Sheet 1.3: Startup",
+    "8. Sheet 1.4: Channel setup",
+    "9. Sheet 1.2: Unit setup",
+    "10. Long Beach Blvd & Indianapolis Ave"
+   ]
+  },
+  {
+   "class": "ELECT 280",
    "deck": "Caltrans Legend Symbols",
    "deck_id": "e280-legend",
    "order": 1,

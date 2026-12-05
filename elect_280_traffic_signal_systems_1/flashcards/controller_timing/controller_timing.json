@@ -1,0 +1,1050 @@
+{
+ "schema_version": "2.0",
+ "deck": "Controller Timing",
+ "deck_id": "e280-controller",
+ "class": "ELECT 280",
+ "title": "Controller timing sheets (Module 16)",
+ "order": 0.5,
+ "study_guide": "../../controller_timing/controller_timing_study_guide.pdf",
+ "source": "Written from the Module 16 controller timing study guide (Omni-eX v3.10 manual sheets 1.2–1.4, 2.1–2.5, 4.1); yellow values per CA MUTCD 2026 Table 4D-101(CA).",
+ "format": "text",
+ "cards": [
+  {
+   "id": "e280-controller-001",
+   "type": "basic",
+   "section": "1. The big picture",
+   "difficulty": 1,
+   "front": "What does a traffic signal controller do, over and over?",
+   "back": "Gives the green to a phase, ends it safely (green → yellow → red clearance), and moves to the next phase that has a call.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "the-big-picture"
+   ]
+  },
+  {
+   "id": "e280-controller-002",
+   "type": "basic",
+   "section": "1. The big picture",
+   "difficulty": 1,
+   "front": "What four questions do the controller timing sheets answer?",
+   "back": "Which phases exist and can run together (2.3–2.5) · how long each part of a phase lasts (2.1) · how each phase behaves (2.2) · what the detectors tell it (4.1). Unit sheets 1.2–1.4 add safety minimums, startup and channel wiring.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "the-big-picture"
+   ]
+  },
+  {
+   "id": "e280-controller-003",
+   "type": "basic",
+   "section": "1. The big picture",
+   "difficulty": 2,
+   "front": "In what order is it easiest to fill out the timing sheets?",
+   "back": "Phases and rings (2.4, 2.5, 2.3) → detectors (4.1) → timing (2.1) → options (2.2) → channels (1.4) → startup (1.3) → unit setup (1.2).",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "the-big-picture"
+   ],
+   "note": "Leave advanced rows at 0 unless you're given values."
+  },
+  {
+   "id": "e280-controller-004",
+   "type": "basic",
+   "section": "1. The big picture",
+   "difficulty": 1,
+   "front": "What does \"/10\" in a row name such as Yel/10 or Pass/10 mean?",
+   "back": "The value is stored in tenths of a second. A 3.6 s yellow is entered as 36.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "the-big-picture"
+   ]
+  },
+  {
+   "id": "e280-controller-005",
+   "type": "basic",
+   "section": "1. The big picture",
+   "difficulty": 2,
+   "front": "What is actuated operation?",
+   "back": "The controller times each green to the traffic it detects: a minimum green, extended by each car, up to a maximum. A fixed-time (pre-timed) signal runs the same green every cycle.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "the-big-picture"
+   ]
+  },
+  {
+   "id": "e280-controller-006",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 1,
+   "front": "What is Min Grn?",
+   "back": "The shortest green the phase can show once it starts, even if no more cars arrive. It lets a stopped queue start moving.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-007",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 2,
+   "front": "What is Pass/10 (passage time)?",
+   "back": "The gap timer. Each car crossing a loop restarts it. If it runs out before the next car, the phase can gap out.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ],
+   "note": "It runs at the same time as Min Grn, not after it."
+  },
+  {
+   "id": "e280-controller-008",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 2,
+   "front": "What is a gap out?",
+   "back": "The green ends because the passage timer ran out: no car arrived within the allowed gap. Shown as G on the simulator's strip chart.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-009",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 2,
+   "front": "What is a max out?",
+   "back": "The green ends because Max 1 ran out while cars were still extending it. Shown as M on the strip chart.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-010",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 2,
+   "front": "When does the Max 1 timer count down?",
+   "back": "Only while a conflicting phase has a call. With nobody waiting elsewhere, the green rests and Max 1 stays held.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ],
+   "note": "At 2 a.m. with no side-street cars, Ø2 can stay green indefinitely."
+  },
+  {
+   "id": "e280-controller-011",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 1,
+   "front": "What does a phase do when its green could end but no other phase is calling?",
+   "back": "It rests in green until a conflicting call arrives.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-012",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 2,
+   "front": "What are Yel/10 and Red/10 on sheet 2.1?",
+   "back": "Yel/10 is the yellow change interval. Red/10 is the red clearance (all-red) interval before a conflicting phase gets green.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-013",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 2,
+   "front": "How is the minimum yellow set in California?",
+   "back": "CA MUTCD Table 4D-101(CA), from the 85th-percentile approach speed. If only the posted speed is known, add 7 mph first (10 mph at 25 mph or less).",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ],
+   "note": "35 mph posted → 42 mph → 4.1 s."
+  },
+  {
+   "id": "e280-controller-014",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 3,
+   "front": "Long Beach Blvd is posted 35 mph and Indianapolis 30 mph. What sample yellows does the study guide use?",
+   "back": "4.1 s on Ø2/Ø6 (35 + 7 = 42 mph), 3.7 s on Ø3/Ø4 (30 + 7 = 37 mph), and 3.0 s on the protected lefts.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-015",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 2,
+   "front": "On sheet 2.1, what are the Walk and Ped Clr rows?",
+   "back": "Walk is the steady walking-person time. Ped Clr is the flashing Don't Walk time, long enough to cross at 3.5 ft/s.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-016",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 3,
+   "front": "How long should Ped Clr be for an 80 ft crosswalk?",
+   "back": "About 23 s: 80 ft ÷ 3.5 ft/s ≈ 22.9 s.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-017",
+   "type": "basic",
+   "section": "2. Sheet 2.1: Phase timing",
+   "difficulty": 3,
+   "front": "Ø4 has a ped call. Min Grn 7, Walk 7, Ped Clr 23. What is the shortest Ø4 green?",
+   "back": "About 30 s: Walk + Ped Clr (7 + 23). The green can't end until the ped clearance finishes.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-1-phase-timing"
+   ]
+  },
+  {
+   "id": "e280-controller-018",
+   "type": "basic",
+   "section": "3. Gap reduction (Reduce/10)",
+   "difficulty": 2,
+   "front": "What does gap reduction do?",
+   "back": "Shrinks the allowed gap the longer cross traffic has been waiting, so a phase gaps out more easily instead of running to max.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "gap-reduction-reduce-10"
+   ]
+  },
+  {
+   "id": "e280-controller-019",
+   "type": "basic",
+   "section": "3. Gap reduction (Reduce/10)",
+   "difficulty": 2,
+   "front": "In gap reduction (sheet 2.1), what do TBR and TTR mean?",
+   "back": "TBR = Time Before Reduction: how long a conflicting call must wait before the gap starts shrinking. TTR = Time To Reduce: how long it takes to shrink from Pass/10 down to Min Gap.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "gap-reduction-reduce-10"
+   ]
+  },
+  {
+   "id": "e280-controller-020",
+   "type": "basic",
+   "section": "3. Gap reduction (Reduce/10)",
+   "difficulty": 2,
+   "front": "In gap reduction (sheet 2.1), what is Min Gp/10?",
+   "back": "The smallest the allowed gap can shrink to during gap reduction.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "gap-reduction-reduce-10"
+   ]
+  },
+  {
+   "id": "e280-controller-021",
+   "type": "basic",
+   "section": "3. Gap reduction (Reduce/10)",
+   "difficulty": 3,
+   "front": "What does Reduce/10 set?",
+   "back": "The step size. The allowed gap drops by that many seconds at a time. Reduce/10 = 0 means it shrinks smoothly (linearly) instead.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "gap-reduction-reduce-10"
+   ]
+  },
+  {
+   "id": "e280-controller-022",
+   "type": "basic",
+   "section": "3. Gap reduction (Reduce/10)",
+   "difficulty": 3,
+   "front": "Pass 4.0, Min Gap 2.0, TBR 15, TTR 10, Reduce/10 0.5. What is the allowed gap at t = 21 s?",
+   "back": "3.0 s with 0.5 s steps (it drops at 17.5 and 20 s). With Reduce/10 = 0 it would be 2.8 s (linear).",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "gap-reduction-reduce-10"
+   ]
+  },
+  {
+   "id": "e280-controller-023",
+   "type": "basic",
+   "section": "3. Gap reduction (Reduce/10)",
+   "difficulty": 2,
+   "front": "When do the gap-reduction timers TBR and TTR start counting?",
+   "back": "When a conflicting phase gets a call while this phase is green. If the call goes away, they reset.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "gap-reduction-reduce-10"
+   ]
+  },
+  {
+   "id": "e280-controller-024",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 2,
+   "front": "How do you decode a detector designation such as 2I2L?",
+   "back": "Phase 2, Input file I, slot 2, Lower channel. The I file serves Ø1–Ø4 and the J file Ø5–Ø8.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ],
+   "note": "U and L mean upper and lower channel of the card, not upstream and limit line."
+  },
+  {
+   "id": "e280-controller-025",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 2,
+   "front": "On sheet 4.1, what does the Call Phase row do?",
+   "back": "Routes the detector to a phase. It can send any slot to any phase; 0 turns the detector off.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-026",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 3,
+   "front": "At Long Beach Blvd & Indianapolis, the Ø3 (NB) loops sit in slots that default to Ø8. What goes in their Call Phase, and why?",
+   "back": "3. Call Phase routes any slot to any phase, and Ø8 isn't used here. Left on 8, northbound cars would never be seen.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-027",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 2,
+   "front": "What is the difference between the Call and Passage (Extend) attributes?",
+   "back": "Call: the detector places a call when its phase is red. Passage: the detector restarts the gap timer when its phase is green.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-028",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 2,
+   "front": "What does a locking detector do?",
+   "back": "Remembers a call after the car leaves the loop, until the phase is served. A non-locking detector forgets it.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-029",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 3,
+   "front": "On sheet 4.1, what is the difference between Yellow Lock and Red Lock?",
+   "back": "Red Lock locks calls received during red. Yellow Lock also locks calls received during yellow.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-030",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 2,
+   "front": "Should the 345 ft advance loops on Long Beach Blvd be locking? Why?",
+   "back": "Yes. A car crosses the advance loop and leaves it long before reaching the stop line, so a non-locking call would be forgotten.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-031",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 2,
+   "front": "What does a detector Delay do?",
+   "back": "The car must sit on the loop for that many seconds during red before a call is placed. Used on right-turn lanes so a quick right on red doesn't bring up the phase.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-032",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 3,
+   "front": "What does a detector Extend (carryover) do?",
+   "back": "Stretches the detector's output for that many seconds after the car leaves the loop, while the phase is green.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-033",
+   "type": "basic",
+   "section": "4. Sheet 4.1: Vehicle detectors",
+   "difficulty": 3,
+   "front": "What happens if a detector calls a phase that 2.4 doesn't enable?",
+   "back": "Its cars are never seen. The phase doesn't exist, so the call goes nowhere.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-4-1-vehicle-detectors"
+   ]
+  },
+  {
+   "id": "e280-controller-034",
+   "type": "basic",
+   "section": "5. Sheet 2.2: Phase options",
+   "difficulty": 1,
+   "front": "What does Min Veh Recall do?",
+   "back": "Puts a permanent vehicle call on the phase, so it's served every cycle for at least Min Grn.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-2-phase-options"
+   ],
+   "note": "Usually on the main-street throughs (Ø2 and Ø6)."
+  },
+  {
+   "id": "e280-controller-035",
+   "type": "basic",
+   "section": "5. Sheet 2.2: Phase options",
+   "difficulty": 2,
+   "front": "What does Max Veh Recall do?",
+   "back": "Keeps the Max timer always running, so the phase times to Max 1 every cycle, like a fixed-time signal.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-2-phase-options"
+   ]
+  },
+  {
+   "id": "e280-controller-036",
+   "type": "basic",
+   "section": "5. Sheet 2.2: Phase options",
+   "difficulty": 2,
+   "front": "What does Ped Recall do?",
+   "back": "Places a permanent ped call: Walk and flashing Don't Walk every cycle, with no button press needed.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-2-phase-options"
+   ]
+  },
+  {
+   "id": "e280-controller-037",
+   "type": "basic",
+   "section": "5. Sheet 2.2: Phase options",
+   "difficulty": 2,
+   "front": "What does Dual Entry do?",
+   "back": "When crossing a barrier, starts this phase even if its ring has no call, so the two rings stay paired.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-2-phase-options"
+   ],
+   "note": "Set on Ø2 and Ø6 at this intersection."
+  },
+  {
+   "id": "e280-controller-038",
+   "type": "basic",
+   "section": "5. Sheet 2.2: Phase options",
+   "difficulty": 3,
+   "front": "What does the Detector Lock phase option do?",
+   "back": "Forces every loop on the phase to lock calls. At this intersection, locking is set per loop on 4.1 instead.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-2-phase-options"
+   ]
+  },
+  {
+   "id": "e280-controller-039",
+   "type": "basic",
+   "section": "5. Sheet 2.2: Phase options",
+   "difficulty": 2,
+   "front": "Min Veh Recall is removed from Ø2 and Ø6 and the intersection empties. What does the signal show?",
+   "back": "It rests in whatever phase was served last, possibly the side street.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-2-phase-options"
+   ]
+  },
+  {
+   "id": "e280-controller-040",
+   "type": "basic",
+   "section": "5. Sheet 2.2: Phase options",
+   "difficulty": 3,
+   "front": "Flash Entry / Flash Exit (2.2) vs sheet 1.3 Startup?",
+   "back": "Flash Entry / Exit set the phases served going into and out of planned flash, such as time-of-day flash. Sheet 1.3 covers power-up.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-2-2-phase-options"
+   ]
+  },
+  {
+   "id": "e280-controller-041",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 2,
+   "front": "What does sheet 2.4 (Enable / Rings) set?",
+   "back": "Which phases exist, and which ring each one is in. A phase goes in exactly one ring. Phases in the same ring never run together.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-042",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 2,
+   "front": "What does sheet 2.5 (Concurrency) set, and what rule must it follow?",
+   "back": "Which phases in other rings may run with each phase. It must be mutual: if row 1 lists 5, row 5 must list 1.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-043",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 2,
+   "front": "What does sheet 2.3 (Sequence) set?",
+   "back": "The order each ring serves its phases. The order, not the phase number, makes a left turn lead or lag.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-044",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 3,
+   "front": "How do you make the EB left (Ø5) lag instead of lead at this intersection?",
+   "back": "On 2.3, change the Ring 2 sequence from 5-6 to 6-5.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-045",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 2,
+   "front": "Where do the barriers come from?",
+   "back": "From 2.5. Phases linked by concurrency form a barrier group; each group is one side of a barrier.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ],
+   "note": "Here: {1, 2, 5, 6}, then {3}, then {4}."
+  },
+  {
+   "id": "e280-controller-046",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 2,
+   "front": "What happens at a barrier?",
+   "back": "All rings cross together. A ring that is ready early holds its green until every ring is ready.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-047",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 3,
+   "front": "When can a ring back up and serve an earlier phase again?",
+   "back": "Only within its side of the barrier, and only if nothing is calling on the other side.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-048",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 2,
+   "front": "Why do Ø3 and Ø4 run alone at Long Beach Blvd & Indianapolis?",
+   "back": "They have no concurrent phases on 2.5 (split phasing), so ring 2 rests in red while each one runs.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-049",
+   "type": "basic",
+   "section": "6. Sheets 2.3–2.5: Rings, barriers and concurrency",
+   "difficulty": 3,
+   "front": "Row 1 on 2.5 lists Ø5, but row 5 doesn't list Ø1. What happens?",
+   "back": "Concurrency must be mutual, so the controller treats Ø1 and Ø5 as conflicting: the two lefts can no longer run together.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheets-2-3-2-5-rings-barriers-and-concurrency"
+   ]
+  },
+  {
+   "id": "e280-controller-050",
+   "type": "basic",
+   "section": "7. Sheet 1.3: Startup",
+   "difficulty": 1,
+   "front": "What sequence does the controller follow at power-up?",
+   "back": "Startup Flash → Startup All Red → Startup Phases → Next Phase → normal operation.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-3-startup"
+   ]
+  },
+  {
+   "id": "e280-controller-051",
+   "type": "basic",
+   "section": "7. Sheet 1.3: Startup",
+   "difficulty": 2,
+   "front": "On sheet 1.3, what do the Startup Phases codes . W G Y R mean?",
+   "back": ". = red, no timers · W = green with Walk · G = green without Walk · Y = yellow · R = red clearance.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-3-startup"
+   ]
+  },
+  {
+   "id": "e280-controller-052",
+   "type": "basic",
+   "section": "7. Sheet 1.3: Startup",
+   "difficulty": 2,
+   "front": "What rule must the startup phases on sheet 1.3 follow?",
+   "back": "They must be compatible: one per ring, and concurrent on 2.5.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-3-startup"
+   ],
+   "note": "Ø2 + Ø3 is invalid: both are in Ring 1 and they conflict."
+  },
+  {
+   "id": "e280-controller-053",
+   "type": "basic",
+   "section": "7. Sheet 1.3: Startup",
+   "difficulty": 2,
+   "front": "Why start Long Beach Blvd & Indianapolis in Ø2 + Ø6 G?",
+   "back": "Coming out of flash, the main street (flashing yellow) usually goes green and the side street (flashing red) stays red. 2 and 6 are concurrent and are already the recall phases.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-3-startup"
+   ]
+  },
+  {
+   "id": "e280-controller-054",
+   "type": "basic",
+   "section": "7. Sheet 1.3: Startup",
+   "difficulty": 3,
+   "front": "Why not start the main street in Y?",
+   "back": "Drivers who just saw flashing yellow would see a steady yellow and then red, which surprises them.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-3-startup"
+   ]
+  },
+  {
+   "id": "e280-controller-055",
+   "type": "basic",
+   "section": "7. Sheet 1.3: Startup",
+   "difficulty": 2,
+   "front": "Why turn on Startup Veh Call for every used phase?",
+   "back": "Detector memory is lost at power-up. A startup call (one cycle only) makes sure every phase is served once, including a car already waiting on a non-locking loop.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-3-startup"
+   ]
+  },
+  {
+   "id": "e280-controller-056",
+   "type": "basic",
+   "section": "7. Sheet 1.3: Startup",
+   "difficulty": 3,
+   "front": "On sheet 1.3, what happens if Next Phase is left blank?",
+   "back": "After the startup phases, the controller serves the next phase in the 2.3 sequence that has a call.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-3-startup"
+   ]
+  },
+  {
+   "id": "e280-controller-057",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 1,
+   "front": "What is a channel on sheet 1.4?",
+   "back": "A controller output that drives one load switch. The path is phase → channel → load switch → field terminals → heads.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-058",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 2,
+   "front": "On sheet 1.4, what do the channel Types V, P, O and E mean?",
+   "back": "V = vehicle phase (R/Y/G) · P = pedestrian phase (DW/FDW/Walk) · O = vehicle overlap · E = pedestrian overlap.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-059",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 2,
+   "front": "On sheet 1.4, what does the Source row set?",
+   "back": "The phase (or overlap letter) that drives the channel. Press NO to disable it; disable every channel that isn't used.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-060",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 3,
+   "front": "In a Caltrans 332 cabinet, what do channels 1–12 drive by default?",
+   "back": "The 12 load switches in groups of three: Ø1, Ø2, Ø2P · Ø3, Ø4, Ø4P · Ø5, Ø6, Ø6P · Ø7, Ø8, Ø8P. Channels 13–16 default to Overlaps A–D.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-061",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 2,
+   "front": "On sheet 1.4, what do Flash Red and Flash Yel set? What if a channel has neither?",
+   "back": "What the channel shows during startup and automatic flash. A channel can't be both. With neither, it goes dark.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-062",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 2,
+   "front": "Why are ped channels left blank in the flash rows?",
+   "back": "Ped heads should be dark during flash.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-063",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 3,
+   "front": "On sheet 1.4, what does Alt ½ Hz do?",
+   "back": "Flashes the channel on the opposite half of the flash cycle (wig-wag), which also splits the load between the two flasher outputs.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-064",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 3,
+   "front": "What happens if no channel has Flash Red or Flash Yel set?",
+   "back": "The controller drops CVM and the cabinet does the flash (hard flash).",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-065",
+   "type": "basic",
+   "section": "8. Sheet 1.4: Channel setup",
+   "difficulty": 3,
+   "front": "Sheet 1.4 is left at the Caltrans default and the NB heads are wired to load switch 11. What do NB drivers see?",
+   "back": "Dark heads. Channel 11 is driven by Ø8, which isn't enabled. Set its source to 3 (and channel 12 to P 3 for the 3P peds).",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-4-channel-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-066",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 2,
+   "front": "What does Min Yellow Time on sheet 1.2 do?",
+   "back": "Sets an absolute minimum yellow for every phase, overlap and preempt entry (except phases with No Min Yellow on 2.2). Default 3.0 s.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-067",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 3,
+   "front": "Yel/10 for Ø2 is entered as 0.4 s by mistake, and Min Yellow is 3.0 s. What yellow does the street see?",
+   "back": "3.0 s. Min Yellow catches the typo, but 3.0 s is still too short for 35 mph: fix 2.1 to 4.1 s.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-068",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 2,
+   "front": "What does Red Revert do?",
+   "back": "Sets the shortest red after a yellow before the same phase can go green again. It prevents green → yellow → green. Default 2.0 s.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-069",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 3,
+   "front": "What is the difference between Red Revert (1.2) and Red/10 (2.1)?",
+   "back": "Red/10 is red clearance before a different phase gets green. Red Revert is the minimum red before the same phase returns.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-070",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 3,
+   "front": "Give an example of when red revert matters.",
+   "back": "Ø3 ends for a Ø4 call, the Ø4 car turns right on red and the call disappears, and Ø3 is called right back. Red revert forces at least 2 s of red before Ø3 returns.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-071",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 2,
+   "front": "What does Auto Ped Clear do?",
+   "back": "Under manual control (MCE on, an officer pressing Interval Advance), Yes means the flashing Don't Walk always times in full. No lets Interval Advance cut it short.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ],
+   "note": "Set it to Yes."
+  },
+  {
+   "id": "e280-controller-072",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 2,
+   "front": "What are Manual Control Enable (MCE) and Interval Advance?",
+   "back": "MCE lets a police officer or technician run the signal by hand from the cabinet. Each press of Interval Advance moves the signal to the next interval.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-073",
+   "type": "basic",
+   "section": "9. Sheet 1.2: Unit setup",
+   "difficulty": 3,
+   "front": "Why should you never toggle Texas Diamond Mode on a working controller?",
+   "back": "Changing it starts a database initialization that converts the whole database to or from diamond-interchange operation.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "sheet-1-2-unit-setup"
+   ]
+  },
+  {
+   "id": "e280-controller-074",
+   "type": "basic",
+   "section": "10. Long Beach Blvd & Indianapolis Ave",
+   "difficulty": 2,
+   "front": "How is the course intersection phased?",
+   "back": "Long Beach Blvd: protected lefts Ø1 (WB) and Ø5 (EB) with throughs Ø2 (EB) and Ø6 (WB). Indianapolis is split phased: Ø3 NB, then Ø4 SB. Ø7 and Ø8 aren't used.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "long-beach-blvd-indianapolis-ave"
+   ]
+  },
+  {
+   "id": "e280-controller-075",
+   "type": "basic",
+   "section": "10. Long Beach Blvd & Indianapolis Ave",
+   "difficulty": 2,
+   "front": "What are the rings at Long Beach Blvd & Indianapolis?",
+   "back": "Ring 1: 1, 2, 3, 4. Ring 2: 5, 6. Barrier groups {1, 2, 5, 6}, {3} and {4}.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "long-beach-blvd-indianapolis-ave"
+   ]
+  },
+  {
+   "id": "e280-controller-076",
+   "type": "basic",
+   "section": "10. Long Beach Blvd & Indianapolis Ave",
+   "difficulty": 2,
+   "front": "At Long Beach Blvd & Indianapolis, which phases get Min Veh Recall and Dual Entry?",
+   "back": "Ø2 and Ø6, the Long Beach Blvd throughs.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "long-beach-blvd-indianapolis-ave"
+   ]
+  },
+  {
+   "id": "e280-controller-077",
+   "type": "basic",
+   "section": "10. Long Beach Blvd & Indianapolis Ave",
+   "difficulty": 3,
+   "front": "At Long Beach Blvd & Indianapolis, which channels change from the Caltrans default on sheet 1.4?",
+   "back": "Channels 11 and 12 get source 3 (NB heads and 3P are on the Ø8 load switches); channels 4, 10 and 13–16 are disabled. Check the plan's conductor schedule to confirm.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "long-beach-blvd-indianapolis-ave"
+   ]
+  },
+  {
+   "id": "e280-controller-078",
+   "type": "basic",
+   "section": "10. Long Beach Blvd & Indianapolis Ave",
+   "difficulty": 3,
+   "front": "At Long Beach Blvd & Indianapolis, which crosswalks have ped phases, and how long are they?",
+   "back": "2P and 6P cross Indianapolis (about 60 ft). 3P and 4P cross Long Beach Blvd (about 80 ft).",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "long-beach-blvd-indianapolis-ave"
+   ]
+  },
+  {
+   "id": "e280-controller-079",
+   "type": "basic",
+   "section": "10. Long Beach Blvd & Indianapolis Ave",
+   "difficulty": 2,
+   "front": "Where can you practise filling in the controller timing sheets?",
+   "back": "In the Signal Timing Simulator: one tab per sheet, with a simulated Long Beach Blvd & Indianapolis that responds to your values.",
+   "tags": [
+    "elect-280",
+    "controller-timing",
+    "long-beach-blvd-indianapolis-ave"
+   ]
+  }
+ ]
+}
