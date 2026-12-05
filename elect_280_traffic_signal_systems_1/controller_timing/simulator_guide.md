@@ -13,6 +13,8 @@ How to use the [Signal Timing Simulator](https://webnrrd2k.github.io/lbcc-electr
 3. Leave it running and watch one full cycle: Ø1 + Ø5 (the lefts), Ø2 + Ø6 (Long Beach Blvd), then Ø3 (Indianapolis NB), then Ø4 (Indianapolis SB).
 4. Then change one value at a time and watch what changes. That's the whole method.
 
+The page also has a **How to use this simulator** panel at the top. Click it to open a short version of this guide.
+
 Nothing you change is saved. Reloading the page starts over from the example sheet. To keep a set of values, copy the sheet into a spreadsheet (see [section 5](#5-copying-sheets-to-and-from-a-spreadsheet)).
 
 ---
@@ -41,7 +43,7 @@ Nothing you change is saved. Reloading the page starts over from the example she
 
 - **Top line:** which phases are green and which barrier group is active. During power-up it says *Startup flash* or *Startup all red* with the time left.
 - **One row per phase:**
-  - **Int:** the current interval. G green, Y yellow, RC red clearance, R red, FL startup flash, AR startup all red, and *off* when the phase isn't enabled.
+  - **Int:** the current interval. G green, Y yellow, RC red clearance, R red, **RR** red revert hold (sheet 1.2), FL startup flash, AR startup all red, and *off* when the phase isn't enabled.
   - **Min:** the Min Grn time left.
   - **Gap:** the passage time left / the allowed gap. Gap refills every time a car crosses a loop on this phase. When it reaches 0 the phase can **gap out**. With gap reduction, the number after the slash shrinks.
   - **Max:** the Max 1 time left. It says *held* when no conflicting call exists, because Max only counts while another phase is waiting.
@@ -56,7 +58,7 @@ Nothing you change is saved. Reloading the page starts over from the example she
 
 ### Timing strip chart · last 120 s
 
-- **Ring 1 and Ring 2:** colored bars showing which phase each ring was timing. Green, yellow and red clearance are drawn in their colors. **G** in the yellow means the phase gapped out, and **M** means it maxed out. Grey is startup flash, and red across both rings is startup all red.
+- **Ring 1 and Ring 2:** colored bars showing which phase each ring was timing. Green, yellow and red clearance are drawn in their colors. **G** in the yellow means the phase gapped out, **M** means it maxed out, and **A** means it was ended by Interval Advance under manual control. Pink after a red clearance is a red revert hold. Grey is startup flash, and red across both rings is startup all red.
 - **Ø calls:** a black line while the phase had a vehicle call, blue for a ped call.
 - **det rows:** a blue mark each time a loop was occupied.
 
@@ -75,6 +77,7 @@ Each tab is one sheet, laid out like the paper sheet. Under the tabs are a hint 
 
 | Tab | Sheet | What you can edit | When it takes effect |
 |---|---|---|---|
+| **1.2 Unit Setup** | Unit › Unit Setup | Auto Ped Clear, Red Revert, Min Yellow Time, Texas Diamond Mode and Type. Next to it is a cabinet **manual control** panel: a Manual Control Enable switch and an Interval Advance button | Next interval |
 | **1.3 Startup** | Unit › Startup | Startup Phases (`.` W G Y R), Next Phase, Startup Veh Call, Startup Ped Call, Startup Flash, Startup All Red | Next **Power cycle** |
 | **1.4 Channels** | Unit › Channel Setup | For all 16 channels: Type (V/P/O/E), Source, Alt ½ Hz, Flash Red, Flash Yel. Also the plan's field wiring: which load switch each set of heads and each crosswalk is wired to | Right away (flash colors show at the next Power cycle) |
 | **2.1 Phase Timing** | Phases › Phase Timings | Min Grn, Pass/10, Max 1, Yel/10, Red/10, Walk, Ped Clr, TBR, TTR, Reduce/10, Min Gp/10 | Next interval |
@@ -85,7 +88,7 @@ Each tab is one sheet, laid out like the paper sheet. Under the tabs are a hint 
 
 **Entering values.** Type **seconds** in the "/10" rows: 3.6, not 36. On the real controller, those rows store tenths, so 3.6 s is entered as 36. Click a checkbox cell to mark or clear an X.
 
-**Built-in checks.** The 1.3, 1.4, 2.3/2.4 and 2.5 tabs show the **resulting ring-and-barrier structure**: the barrier groups the controller worked out from your sheets, ring by ring. Below it is a list of problems, for example:
+**Built-in checks.** The 1.2, 1.3, 1.4, 2.3/2.4 and 2.5 tabs show the **resulting ring-and-barrier structure**: the barrier groups the controller worked out from your sheets, ring by ring. Below it is a list of problems, for example:
 
 - concurrency that isn't mutual (2.5 shows the unmatched cell in amber)
 - a phase in two rings, or enabled but in no ring
@@ -95,6 +98,7 @@ Each tab is one sheet, laid out like the paper sheet. Under the tabs are a hint 
 - an enabled phase with no vehicle channel, or Walk time with no ped channel
 - a ped channel set to flash, or a channel that's enabled with no heads wired to it
 - startup phases that aren't compatible, such as Ø2 + Ø3
+- Min Yellow under 3.0 s, a Yel/10 below Min Yellow, Red Revert under 2 s, Auto Ped Clear set to No, or Texas Diamond Mode turned on
 
 A real controller usually just refuses the entry or behaves oddly. The simulator explains *why*.
 
@@ -117,6 +121,7 @@ The **Preset** menu above the tabs loads a complete database. Each preset change
 | Lagging Ø1 left | 2.3 Ring 1 = 2, 1, 3, 4 | Same phases, different order: Ø2 runs with Ø5, then Ø1 runs with Ø6 |
 | Concurrency typo (row 5 missing Ø1) | One X removed on 2.5 | Amber cell and a check message; Ø1 and Ø5 no longer run together |
 | Startup error: Ø2 + Ø3 (1.3) | Ø3 also set to G on sheet 1.3 | The 1.3 tab flags it. On Power cycle the log shows Ø3 skipped |
+| Red revert demo (1.2) | No traffic, recall on Ø3 only, and a momentary Ø4 call every 20 s (a car that turns right on red) | Ø3 ends for the call, the call disappears, and Ø3 comes straight back. Change Red Revert (0, 2, 5) and watch the pink hold on the strip chart |
 | Caltrans default 1.4 left unchanged | Pre-printed channel sheet: channels 11 and 12 driven by Ø8 | NB heads go **dark** and NB is never served. The 3P button greys out. Fix channels 11 and 12 to source 3 |
 | Flash: Long Beach yellow, Alt ½ Hz (1.4) | Channels 2 and 8 flash yellow; Indianapolis channels on Alt ½ Hz | Press Power cycle: the main street flashes yellow, alternating with the side street's red |
 | Caltrans default 2.4/2.5 left unchanged | All 8 phases enabled, 3/4 concurrent with 7/8 | The check list shows everything left dangling |
@@ -157,7 +162,11 @@ Do these in order. Each one takes a few minutes. Start each one from the **Examp
     - Disable channel 9 (Source `.`). The north-leg ped heads go dark, and the check says Ø6 has Walk time but no ped channel.
     - Load *Flash: Long Beach yellow, Alt ½ Hz* and press **Power cycle (see flash)**. Watch which channels show FR and which show FY in the Output now row, and how Alt ½ Hz makes them alternate.
     - Clear every Flash Red and Flash Yel and press Power cycle. The check explains that the cabinet now does a hard flash.
-14. **Fill a sheet yourself.** Reset to the example sheet. Then enter your own instructor's values for 2.1, 2.2 and 4.1 from your homework. Watch for anything that surprises you, and explain it using the reason line and the log.
+14. **Unit setup (1.2).**
+    - **Min Yellow:** on 2.1, set Ø2's Yel/10 to 0.4. When Ø2 next ends, the log says Min Yellow holds it to 3.0 s, and the 1.2 checks flag it. Then set it back to 4.1.
+    - **Red Revert:** load *Red revert demo*. On the strip chart, Ø3 ends every 20 s and comes straight back. Set Red Revert to 0, 2 and 5 on the 1.2 tab and watch the gap between Ø3's yellow and its next green. Then also set Ø3 Red/10 to 0 on 2.1 with Red Revert 0: green, yellow, green with no red. That's what red revert prevents.
+    - **Auto Ped Clear:** push 2P, then tick **Manual Control Enable** on the 1.2 tab. Greens now hold until you press **Interval Advance**. Press it during Walk (the ped heads go to flashing Don't Walk), then again during the flashing Don't Walk. With Auto Ped Clear = Yes, the clearance keeps timing. With No, it's cut short and peds can get caught in the crosswalk.
+15. **Fill a sheet yourself.** Reset to the example sheet. Then enter your own instructor's values for 2.1, 2.2 and 4.1 from your homework. Watch for anything that surprises you, and explain it using the reason line and the log.
 
 ---
 
@@ -167,6 +176,7 @@ It's a teaching model, not a full controller. Use it to build intuition, not to 
 
 - No coordination (cycle, splits, offsets), overlaps (a head on an overlap channel stays dark), preemption, CBR or variable initial (Added Init), and no Simultaneous Gap, Soft Recall or most other 2.2 options.
 - Left turns are protected-only. Right turns aren't modelled.
+- Manual control is simplified: Interval Advance ends Walk or a green (after Min Grn), and yellow and red clearance always time. Real cabinets and agencies differ in the details. Texas Diamond is on the 1.2 tab but does nothing.
 - Startup flash is drawn as flashing red or yellow heads, but cars treat flashing red as stop and flashing yellow as go. They don't do a real stop-then-proceed.
 - Timing values are samples. On the sheets you turn in, use the values your instructor gives you.
 

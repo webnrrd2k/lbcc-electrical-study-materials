@@ -81,6 +81,14 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 .rb td{font-weight:600}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .try li{margin:4px 0}
+.help{margin-bottom:14px}
+.help summary{font-size:17px;padding:2px 0}
+.help .new{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;background:var(--grn);color:#fff;border-radius:999px;padding:2px 8px;vertical-align:2px}
+.helpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;font-size:14px;line-height:1.5;margin-top:8px}
+.helpgrid h3{font-size:15px;margin:10px 0 4px}
+.helpgrid ul,.helpgrid ol{margin:0;padding-left:20px}.helpgrid li{margin:3px 0}.helpgrid p{margin:6px 0}
+@media(max-width:980px){.helpgrid{grid-template-columns:minmax(0,1fr)}}
+
 textarea{width:100%;min-height:110px;font:13px "IBM Plex Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
 details summary{cursor:pointer;font-weight:600}
 .delay td.n{text-align:right}
@@ -95,9 +103,52 @@ details summary{cursor:pointer;font-weight:600}
 <header>
   <div>
     <h1>Signal timing simulator</h1>
-    <p class="sub">Long Beach Blvd &amp; Indianapolis Ave · actuated, dual-ring · edit the timing sheets below (1.3, 1.4, 2.1–2.5, 4.1) and watch the intersection respond</p>
+    <p class="sub">Long Beach Blvd &amp; Indianapolis Ave · actuated, dual-ring · edit the timing sheets below (1.2, 1.3, 1.4, 2.1–2.5, 4.1) and watch the intersection respond</p>
   </div>
 </header>
+
+<details class="card help" id="help">
+  <summary>How to use this simulator <span class="new">New: sheets 1.2, 1.3 and 1.4</span></summary>
+  <div class="helpgrid">
+    <div>
+      <h3>Quick start</h3>
+      <ol>
+        <li>It opens running, about 140 s in, with the <b>Example sheet</b> preset (the study guide's values). Watch one cycle: Ø1 + Ø5 (lefts), Ø2 + Ø6 (Long Beach Blvd), Ø3 (Indianapolis NB), Ø4 (SB).</li>
+        <li>Pick a tab under <b>Controller database</b> and change <b>one</b> value. Watch the intersection, the status panel and the strip chart respond.</li>
+        <li>When something surprises you, read the <b>reason line</b> under the status table and the <b>event log</b>. They say why each phase is doing what it does.</li>
+        <li>Use the <b>Preset</b> menu to load a setup that teaches one idea. Each preset's description says what to watch.</li>
+      </ol>
+      <p>Nothing is saved: reloading starts over. To keep your values, use <b>Copy this sheet</b> under each tab, paste into a spreadsheet, and paste back later with <b>Paste values from a spreadsheet</b>.</p>
+      <h3>Reading the display</h3>
+      <ul>
+        <li><b>Status chips:</b> G green · Y yellow · RC red clearance · R red · <b>RR</b> red revert hold · <b>FL</b> startup flash · <b>AR</b> startup all red. <b>V</b> / <b>P</b> = vehicle / ped call.</li>
+        <li><b>Min, Gap, Max:</b> time left on each green's timers. Gap shows time left / allowed gap; Max says <i>held</i> when no conflicting call exists.</li>
+        <li><b>Strip chart ends:</b> <b>G</b> gap out · <b>M</b> max out · <b>A</b> interval advance. Pink = red revert hold, grey = startup flash.</li>
+        <li><b>Heads:</b> the label under each head is the phase driving it through sheet 1.4, or <i>dark</i> if no working channel drives it. A ped dot outlined in red was still crossing when its phase went yellow.</li>
+        <li>Click a lane to drop a car there. Step 1 s (while paused) to watch timers count down.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The tabs</h3>
+      <ul>
+        <li><b>1.2 Unit Setup:</b> unit-wide Min Yellow and Red Revert, Auto Ped Clear, Texas Diamond, and a manual-control panel.</li>
+        <li><b>1.3 Startup:</b> what happens at power-up. Press <b>Power cycle</b> to watch it.</li>
+        <li><b>1.4 Channels:</b> which phase drives each load switch, what it flashes, and which heads the plan wires to it.</li>
+        <li><b>2.1 Phase Timing:</b> Min Grn, Pass/10, Max 1, yellow, red, Walk, Ped Clr and gap reduction. Type seconds (3.6, not 36).</li>
+        <li><b>2.2 Phase Options:</b> recalls, dual entry, detector lock.</li>
+        <li><b>2.3 / 2.4 Rings</b> and <b>2.5 Concurrency:</b> phases, rings, sequence and which phases may run together. The check box shows the barrier groups the controller works out, and lists mistakes.</li>
+        <li><b>4.1 Vehicle Detectors:</b> each loop on the plan: Call Phase, locking, Delay, Extend.</li>
+      </ul>
+      <h3>New: sheets 1.2, 1.3 and 1.4</h3>
+      <ul>
+        <li><b>1.2 Unit Setup.</b> <i>Min Yellow</i> is a floor under every Yel/10: set Ø2's Yel/10 to 0.4 on 2.1 and the log shows the controller timing 3.0 s instead. <i>Red Revert</i> is the shortest red before the same phase can go green again. Load the <b>Red revert demo</b> preset and try Red Revert 0, 2 and 5 while watching Ø3 on the strip chart (set Ø3 Red/10 to 0 to see green → yellow → green with no red). For <i>Auto Ped Clear</i>, push 2P, tick <b>Manual Control Enable</b> on the 1.2 tab, then press <b>Interval Advance</b> during Walk and again during flashing Don't Walk: with Yes the clearance always finishes; with No it gets cut short.</li>
+        <li><b>1.3 Startup.</b> Set the startup phases (<code>.</code> W G Y R), Next Phase, startup vehicle and ped calls, and the Startup Flash and Startup All Red times. Press <b>Power cycle</b> to watch flash → all red → startup phases. Try starting Ø2 in Y, or load <b>Startup error: Ø2 + Ø3</b>.</li>
+        <li><b>1.4 Channels.</b> The 16 output channels: Type (V/P/O/E), Source phase, Alt ½ Hz, Flash Red, Flash Yel, plus the plan's field wiring. The heads are driven through these channels, so a mistake shows as a <i>dark</i> head. The <i>Output now</i> row shows each channel live. Load <b>Caltrans default 1.4 left unchanged</b> (NB goes dark; fix channels 11 and 12) or <b>Flash: Long Beach yellow, Alt ½ Hz</b> and press Power cycle.</li>
+      </ul>
+      <p><b>More:</b> <a href="https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/simulator_guide.html">full simulator guide</a> (every panel, presets and 15 exercises) · <a href="https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/controller_timing_study_guide.pdf">controller timing study guide (PDF)</a>, which explains every sheet row by row.</p>
+    </div>
+  </div>
+</details>
 
 <div class="top">
   <div class="card">
@@ -127,7 +178,7 @@ details summary{cursor:pointer;font-weight:600}
   <div class="card">
     <h2>Timing strip chart · last 120 s</h2>
     <div class="fig"><canvas id="tc" aria-label="Ring timing diagram, phase calls and detector actuations over the last 120 seconds"></canvas></div>
-    <div class="legend"><span><i style="background:var(--grn)"></i>green</span><span><i style="background:var(--yel)"></i>yellow</span><span><i style="background:var(--red)"></i>red clearance</span><span><i style="background:#9aa1ab"></i>startup flash</span><span><i style="background:var(--ink)"></i>vehicle call</span><span><i style="background:var(--blu)"></i>ped call / loop occupied</span><span>G = gap out · M = max out</span></div>
+    <div class="legend"><span><i style="background:var(--grn)"></i>green</span><span><i style="background:var(--yel)"></i>yellow</span><span><i style="background:var(--red)"></i>red clearance</span><span><i style="background:#f08c8c"></i>red revert hold</span><span><i style="background:#9aa1ab"></i>startup flash</span><span><i style="background:var(--ink)"></i>vehicle call</span><span><i style="background:var(--blu)"></i>ped call / loop occupied</span><span>G = gap out · M = max out · A = interval advance</span></div>
   </div>
 </div>
 
@@ -176,6 +227,7 @@ details summary{cursor:pointer;font-weight:600}
         <li><b>Lead or lag.</b> Pick <i>Lagging Ø1 left</i>: only the 2.3 sequence changed, yet Ø2 now starts with Ø5 and Ø1 follows with Ø6.</li>
         <li><b>Power-up (1.3).</b> Press <i>Power cycle</i> and watch: startup flash, then all red, then Ø2 + Ø6, with startup calls sending the first cycle to every phase. Try starting in Y, or set Long Beach Blvd to flash yellow in the 1.3 tab. Then pick <i>Startup error: Ø2 + Ø3</i>.</li>
         <li><b>Channels (1.4).</b> Pick <i>Caltrans default 1.4 left unchanged</i>: the NB heads go dark and the east-leg ped button greys out, because their load switches are still driven by Ø8. Fix channels 11 and 12 on the 1.4 tab and watch the <i>Output now</i> row. Then pick <i>Flash: Long Beach yellow, Alt ½ Hz</i> and press Power cycle.</li>
+        <li><b>Unit setup (1.2).</b> Set Yel/10 for Ø2 to 0.4 on 2.1 and watch the log: Min Yellow holds it to 3.0. Pick <i>Red revert demo</i> and change Red Revert on the 1.2 tab (0, 2, 5) while watching Ø3 on the strip chart. Turn on Manual Control on the 1.2 tab and step the intersection with Interval Advance, with Auto Ped Clear Yes and then No.</li>
         <li><b>Fixed time.</b> Pick <i>Max recall everywhere</i>. Every phase runs to Max regardless of traffic: compare the delay table with actuated operation.</li>
       </ol>
       <p class="hint">Simplified model: no coordination, overlaps, preemption, unit minimum yellow, CBR or variable initial. Left turns are protected-only; right turns aren't modelled. Rings and concurrency are fully editable; barrier groups are worked out from 2.5. Detector layout follows your plan sheet; timing values are samples.</p>
@@ -225,7 +277,7 @@ function baseCfg(){
   const cc=mat();[[1,5],[1,6],[2,5],[2,6]].forEach(([a,b])=>{cc[a][b]=cc[b][a]=true});
   const su={st:Object.fromEntries(PH.map(p=>[p,p==2||p==6?'G':'.'])),next:Object.fromEntries(PH.map(p=>[p,false])),vc:Object.fromEntries(PH.map(p=>[p,p<=6])),pc:Object.fromEntries(PH.map(p=>[p,false])),flash:6,allred:4};
   const ch=chanDefault('site');
-  return {t,o,d,rg,cc,seq:['1,2,3,4','5,6','',''],ch,wire:{...WIRE0},su};
+  return {t,o,d,rg,cc,seq:['1,2,3,4','5,6','',''],ch,wire:{...WIRE0},su,u:{apc:true,rr:2,miny:3,td:false,tdt:'4-phase'}};
 }
 const PRESETS=[
  ['Example sheet (study guide values)','The sample timing from the study guide. 2.4: phases 1–6, Ring 1 = 1–4, Ring 2 = 5–6. 2.5: 1/2 with 5/6; 3 and 4 run alone (split phase).',c=>c],
@@ -240,6 +292,7 @@ const PRESETS=[
  ['Lagging Ø1 left (2.3 Ring 1 = 2,1,3,4)','Only the sequence changes: Ø2 now leads and Ø1 lags, so Ø2 runs with Ø5 first, then Ø1 runs with Ø6. Phase numbers don\'t set the order; the 2.3 sequence does.',c=>{c.seq[0]='2,1,3,4';return c}],
  ['Concurrency typo (row 5 missing Ø1)','Row 1 lists Ø5 but row 5 doesn\'t list Ø1. Concurrency must be mutual, so 1 and 5 are treated as conflicting: the lefts can no longer run together. See the 2.5 check messages.',c=>{c.cc[5][1]=false;return c}],
  ['Startup error: Ø2 + Ø3 (1.3)','Sheet 1.3 starts Ø2 and Ø3 together, but they are both in Ring 1 and conflict. Open the 1.3 tab to read the check, then press Power cycle: only the first compatible startup phase starts.',c=>{c.su.st[3]='G';return c}],
+ ['Red revert demo (1.2)','A controlled lab: no traffic, Min Veh Recall on Ø3 only, and every 20 s a momentary Ø4 call (a car that turns right on red). Ø3 ends for it, the call is gone by the end of yellow, and Ø3 comes straight back. Red Revert on 1.2 sets the shortest red between that yellow and the next green: try 0, 2 and 5 s, and set Ø3 Red/10 to 0 on 2.1.',c=>{c.o[2].minR=c.o[6].minR=false;c.o[2].dual=c.o[6].dual=false;c.o[3].minR=true;PH.forEach(p=>c.su.vc[p]=false);c.su.flash=2;c.su.allred=2;c.demo='rr';return c}],
  ['Caltrans default 1.4 left unchanged','Sheet 1.4 still has the pre-printed Caltrans channels. The NB heads and the east-leg ped heads are wired to load switches 11 and 12, which the default drives from Ø8, a phase that isn\'t enabled: NB goes dark and 3P never walks. Fix channels 11 and 12 (source 3) on the 1.4 tab.',c=>{c.ch=chanDefault('caltrans');return c}],
  ['Flash: Long Beach yellow, Alt ½ Hz (1.4)','Main-street through channels (2, 8) flash yellow; lefts and Indianapolis flash red; the Indianapolis channels flash on the alternate half-hertz. Press Power cycle to see the startup flash.',c=>{c.ch[2].fr=c.ch[8].fr=false;c.ch[2].fy=c.ch[8].fy=true;c.ch[5].alt=c.ch[11].alt=true;c.su.flash=12;return c}],
  ['Caltrans default 2.4/2.5 left unchanged','The pre-printed sheet: all 8 phases enabled, Ring 2 = 5–8, and 3/4 concurrent with 7/8. Ø7/Ø8 have no heads or loops here, so the checks list what that leaves dangling.',c=>{
@@ -301,6 +354,12 @@ function rebuild(){
   for(const p of spe)for(const q of spe)if(p<q){if(ringOf[p]==ringOf[q])issues.push(`1.3 starts Ø${p} and Ø${q}, which are both in Ring ${ringOf[p]+1}. Startup phases must be compatible: one per ring.`);else if(!conc(p,q))issues.push(`1.3 starts Ø${p} and Ø${q}, which aren't concurrent on 2.5. Startup phases must be compatible.`)}
   if(!spe.length)info.push('1.3 has no startup phases: after the all red, the controller rests in red until a call arrives.');
   PH.forEach(p=>{if(su.next[p]&&!en(p))issues.push(`1.3 Next Phase lists Ø${p}, which isn't enabled.`)});
+  const u=cfg.u;
+  if(u.miny<3)issues.push(`Min Yellow is ${u.miny} s. The CA MUTCD minimum yellow is 3.0 s; with less, a Yel/10 typo on 2.1 can reach the street (1.2).`);
+  PH.forEach(p=>{if(en(p)&&cfg.t[p].yel<u.miny)info.push(`Ø${p} Yel/10 is ${cfg.t[p].yel} s, below Min Yellow, so the controller times ${u.miny} s. Fix the 2.1 value (1.2).`)});
+  if(u.rr<2)info.push(`Red Revert is ${u.rr} s (default 2). A phase that ends and is called right back can show a very short red${u.rr==0?', or none at all if its Red/10 is 0':''} (1.2).`);
+  if(!u.apc)issues.push('Auto Ped Clear is No: under manual control, Interval Advance can cut the flashing Don\'t Walk short while peds are still crossing (1.2).');
+  if(u.td)issues.push('Texas Diamond Mode is enabled. This is not a diamond interchange, and on a real controller changing this mode starts a database initialization that rewrites the database. Not modelled here (1.2).');
   ST={ringOf,en,conc,seq,gOf,groups,issues,info};
 }
 
@@ -368,9 +427,13 @@ function log(m){S.log.unshift(S.t.toFixed(1).padStart(6)+'  '+m);if(S.log.length
 
 // ---------- controller ----------
 const T=p=>cfg.t[p],O=p=>cfg.o[p];
+// sheet 1.2: unit-wide minimum yellow and red revert
+const yelOf=p=>Math.max(T(p).yel,cfg.u.miny);
+const rrLeft=p=>{const P=S.ph[p];return P.yEnd==null?0:Math.max(0,cfg.u.rr-(S.t-P.yEnd))};
+const rrOK=p=>rrLeft(p)<=1e-9;
 const en=p=>ST.en(p);
 const ringOf=p=>ST.ringOf[p];
-function presence(p){return DETS.some(x=>{const c=cfg.d[x.n];return c.cp==p&&c.call&&S.det[x.n].eff})}
+function presence(p){if(S.blipP==p&&S.t<S.blipT)return true;return DETS.some(x=>{const c=cfg.d[x.n];return c.cp==p&&c.call&&S.det[x.n].eff})}
 function vDem(p){if(!en(p)||S.mode!='run')return false;const o=O(p);return S.ph[p].lock||o.minR||o.maxR||presence(p)}
 function pDem(p){return S.mode=='run'&&en(p)&&T(p).walk>0&&(S.ph[p].pCall||O(p).pedR)}
 function call(p){return vDem(p)||pDem(p)}
@@ -381,7 +444,7 @@ function seqIn(r,g){return ST.seq[r].filter(p=>ST.gOf[p]==g)}
 function active(r){const R=S.ring[r];return R.cur!=null}
 function concActive(r,p){return [0,1,2,3].every(r2=>r2==r||!active(r2)||ST.conc(p,S.ring[r2].cur))}
 function startGreen(r,p){
-  const P=S.ph[p];Object.assign(P,{st:'G',t:0,gT:0,gap:0,maxT:0,tbrT:0,ttrT:0,lock:false,end:''});
+  const P=S.ph[p];Object.assign(P,{st:'G',t:0,gT:0,gap:0,maxT:0,tbrT:0,ttrT:0,lock:false,end:'',adv:false,rrHold:false});
   if(pDem(p)){P.ped='W';P.pT=0;P.pCall=false;startWalkers(p)}else P.ped='-';
   Object.assign(S.ring[r],{cur:p,next:null,pend:null,ready:false});
   S.nxt&&S.nxt.delete(p);
@@ -404,6 +467,7 @@ function timeGreen(p,dt){
   else if(P.ped=='F'){P.pT+=dt;if(P.pT>=t.pclr){P.ped='D'}}
   else if(!cc&&pDem(p)){P.ped='W';P.pT=0;P.pCall=false;startWalkers(p);log('Ø'+p+' ped recycled while resting')}
   const minDone=P.gT>=t.min,pedDone=P.ped=='-'||P.ped=='D';
+  if(S.mce){P.want=minDone&&pedDone&&P.adv;P.reason='ADVANCE';P.ag=allowedGap(p);P.why=!P.adv?(P.ped=='W'?'manual control: Walk (press Interval Advance)':P.ped=='F'?'manual control: ped clearance timing':'manual control: holding green until Interval Advance'):!minDone?'advance pressed: finishing Min Grn':!pedDone?'advance pressed: finishing ped clearance':'ending (interval advance)';return}
   const ag=allowedGap(p);P.ag=ag;
   const gapped=!o.maxR&&P.gap>=ag;
   const maxed=t.max>0&&P.maxT>=t.max;
@@ -411,8 +475,18 @@ function timeGreen(p,dt){
   P.reason=gapped?'GAP OUT':'MAX OUT';
   P.why=!minDone?'timing Min Grn':!pedDone?(P.ped=='W'?'serving Walk':'serving ped clearance'):(!gapped&&!maxed)?(o.maxR?'max recall: extending to Max 1':'extending: cars within the '+ag.toFixed(1)+' s gap'):!cc?'resting: no conflicting call':'ready to end ('+P.reason.toLowerCase()+')';
 }
+function intervalAdvance(){
+  if(!S.mce){log('Interval Advance ignored: Manual Control Enable is off');return}
+  let any=false;
+  [0,1,2,3].forEach(r=>{const p=S.ring[r].cur;if(p==null)return;const P=S.ph[p];if(P.st!='G')return;any=true;
+    if(P.ped=='W'){P.ped='F';P.pT=0;log(`Interval Advance: Ø${p} Walk → ped clearance`)}
+    else if(P.ped=='F'){if(cfg.u.apc)log(`Interval Advance: Ø${p} ped clearance keeps timing (Auto Ped Clear = Yes)`);else{P.ped='D';log(`Interval Advance: Ø${p} ped clearance CUT SHORT (Auto Ped Clear = No)`);S.peds.forEach(w=>{if(w.ph==p&&!w.done)w.caught=true})}}
+    else{P.adv=true;log(`Interval Advance: Ø${p} will end`)}});
+  if(!any)log('Interval Advance: no green to advance (yellow and red clearance always time)');
+}
 function endGreen(r,p,next){
   const P=S.ph[p];P.st='Y';P.t=0;P.end=P.reason[0];S.ring[r].next=next;S.ring[r].ready=false;
+  if(T(p).yel<cfg.u.miny)log(`Ø${p} Yel/10 is ${T(p).yel} s; Min Yellow (1.2) holds it to ${cfg.u.miny} s`);
   log('Ø'+p+' '+P.reason+(next?' → Ø'+next:S.crossing?' → barrier':' → rest'));
   S.peds.forEach(w=>{if(w.ph==p&&!w.done)w.caught=true});
 }
@@ -450,15 +524,17 @@ function stepCtrl(dt){
       R.ready=false;
       const blocking=[0,1,2,3].some(r2=>r2!=r&&S.ring[r2].pend!=null&&!ST.conc(p,S.ring[r2].pend));
       if(P.want){ if(next!=null)endGreen(r,p,next); else if(otherGrpCall(g))R.ready=true; else if(blocking)endGreen(r,p,null) }
-    }else if(P.st=='Y'){P.t+=dt;if(P.t>=T(p).yel-1e-9){P.st='C';P.t=0}}
+    }else if(P.st=='Y'){P.t+=dt;if(P.t>=yelOf(p)-1e-9){P.st='C';P.t=0;P.yEnd=S.t}}
     else if(P.st=='C'){P.t+=dt;if(P.t>=T(p).red-1e-9){P.st='R';P.t=0;P.ped='-';R.pend=R.next;R.next=null;R.cur=null}}
   }
   // start pending phases once they are compatible with what's running
-  for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur==null&&R.pend!=null&&concActive(r,R.pend)){const p=R.pend;startGreen(r,p)}}
+  for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur==null&&R.pend!=null&&concActive(r,R.pend)){const p=R.pend;
+    if(!rrOK(p)){if(!S.ph[p].rrHold){S.ph[p].rrHold=true;log(`Ø${p} red revert (1.2): holding red ${rrLeft(p).toFixed(1)} s more before green`)}continue}
+    if(S.ph[p].rrHold)log(`Ø${p} green (after red revert)`);S.ph[p].rrHold=false;startGreen(r,p)}}
   // a ring resting in red may join while its barrier group is active
   const nxElsewhere=[...(S.nxt||[])].some(q=>ST.gOf[q]!=g&&call(q));
   if(!S.crossing&&!nxElsewhere&&[0,1,2,3].some(active))for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur!=null||R.pend!=null)continue;
-    const p=seqIn(r,g).find(q=>call(q)&&concActive(r,q));if(p!=null){startGreen(r,p);log('Ø'+p+' green')}}
+    const p=seqIn(r,g).find(q=>call(q)&&concActive(r,q));if(p!=null){if(rrOK(p)){startGreen(r,p);log('Ø'+p+' green')}else R.pend=p}}
   // barrier
   const act=[0,1,2,3].filter(active);
   if(!S.crossing&&act.length&&act.every(r=>S.ph[S.ring[r].cur].st=='G'&&S.ring[r].ready)&&S.ring.every(R=>R.pend==null)){
@@ -471,8 +547,8 @@ function stepCtrl(dt){
       if(G!=g)log('Barrier crossed → group '+ST.groups[G].map(p=>'Ø'+p).join(' '));
       S.grp=G;S.crossing=false;
       const started=[];
-      [0,1,2,3].forEach(r=>{const sq=seqIn(r,G);const p=sq.find(q=>S.nxt&&S.nxt.has(q)&&call(q))??sq.find(call);if(p==null)return;if(concActive(r,p)){startGreen(r,p);started.push(p)}else S.ring[r].pend=p});
-      [0,1,2,3].forEach(r=>{if(active(r)||S.ring[r].pend!=null||!started.length)return;const p=seqIn(r,G).find(q=>O(q).dual&&concActive(r,q));if(p!=null){startGreen(r,p);started.push(p)}});
+      [0,1,2,3].forEach(r=>{const sq=seqIn(r,G);const p=sq.find(q=>S.nxt&&S.nxt.has(q)&&call(q))??sq.find(call);if(p==null)return;if(concActive(r,p)&&rrOK(p)){startGreen(r,p);started.push(p)}else S.ring[r].pend=p});
+      [0,1,2,3].forEach(r=>{if(active(r)||S.ring[r].pend!=null||!started.length)return;const p=seqIn(r,G).find(q=>O(q).dual&&concActive(r,q)&&rrOK(q));if(p!=null){startGreen(r,p);started.push(p)}});
       if(started.length)log(started.map(p=>'Ø'+p).join(' + ')+' green');
     }
   }
@@ -487,8 +563,10 @@ function spawn(L){
   L.cars.push({s:s0,v:Math.min(L.v0,first?first.v:L.v0),len:15+S.rnd()*4,t0:S.t,go:false,hue:Math.floor(S.rnd()*6)});return true;
 }
 function stepTraffic(dt){
+  if(cfg.demo=='rr'&&S.mode=='run'){const P3=S.ph[3];
+    if(P3.st=='G'&&P3.gT>=10&&!(S.t<S.blipT+20)){S.blipP=4;S.blipT=S.t+1;log('Demo: momentary Ø4 call (a car on the stop-line loop turns right on red)')}}
   Object.values(LANES).forEach(L=>{
-    const rate=laneRate(L)/3600;
+    const rate=cfg.demo=='rr'?0:laneRate(L)/3600;
     if(S.nextCar[L.id]==null)S.nextCar[L.id]=S.t+(-Math.log(1-S.rnd())/Math.max(rate,1e-6));
     while(S.t>=S.nextCar[L.id]){L.pend++;S.nextCar[L.id]+=-Math.log(1-S.rnd())/Math.max(rate,1e-6)}
     while(L.pend>0&&spawn(L))L.pend--;
@@ -510,7 +588,7 @@ function stepTraffic(dt){
     while(L.cars.length&&L.cars[0].s>out){const c=L.cars.shift();const dist=out-L.sStart;const m=MOVES.find(m=>m[2].includes(L.id))[0];S.stats[m].n++;S.stats[m].d+=Math.max(0,(S.t-c.t0)-dist/L.v0)}
   });
   XW.forEach((x,i)=>{
-    const rate=VOL.ped/3600;if(S.nextPed[i]==null)S.nextPed[i]=S.t+(-Math.log(1-S.rnd())/Math.max(rate,1e-6));
+    const rate=cfg.demo=='rr'?0:VOL.ped/3600;if(S.nextPed[i]==null)S.nextPed[i]=S.t+(-Math.log(1-S.rnd())/Math.max(rate,1e-6));
     while(S.t>=S.nextPed[i]){pushPed(i);S.nextPed[i]+=-Math.log(1-S.rnd())/Math.max(rate,1e-6)}
   });
   S.peds.forEach(w=>{if(!w.done){w.u+=w.sp*dt/w.L;if(w.u>=1){w.done=true;w.end=S.t}}});
@@ -521,7 +599,7 @@ function startWalkers(p){XW.forEach((x,i)=>{if(xph(x)!=p)return;const L=Math.hyp
   S.wait[i].forEach(w=>S.peds.push({ph:p,xi:i,side:w.side,sp:w.sp,u:0,L,done:false,caught:false}));S.wait[i]=[]})}
 
 function record(){
-  S.hist.push({t:S.t,m:S.mode[0],st:PH.map(p=>S.ph[p].st),end:PH.map(p=>S.ph[p].st=='Y'&&S.ph[p].t<0.11?S.ph[p].end:''),vc:PH.map(p=>vDem(p)&&S.ph[p].st!='G'),pc:PH.map(p=>pDem(p)),d:DETS.map(x=>S.det[x.n].occ)});
+  S.hist.push({t:S.t,m:S.mode[0],st:PH.map(p=>S.ph[p].rrHold?'V':S.ph[p].st),end:PH.map(p=>S.ph[p].st=='Y'&&S.ph[p].t<0.11?S.ph[p].end:''),vc:PH.map(p=>vDem(p)&&S.ph[p].st!='G'),pc:PH.map(p=>pDem(p)),d:DETS.map(x=>S.det[x.n].occ)});
   if(S.hist.length>1400)S.hist.shift();
 }
 function tick(dt){stepTraffic(dt);stepCtrl(dt);S.t=Math.round((S.t+dt)*10)/10;record()}
@@ -608,7 +686,7 @@ function chart(){
   tx.textBaseline='middle';tx.textAlign='right';
   rows.forEach(r=>{if(!r.lab)return;tx.fillStyle=r.k[0]=='d'?mute:ink;tx.font=(r.k[0]=='d'&&r.h<10)?'10px Figtree,sans-serif':r.k[0]=='r'?'600 12px Figtree,sans-serif':'11px Figtree,sans-serif';tx.fillText(r.lab,L-6,r.y+r.h/2)});
   const H0=S.hist;
-  const colOf=s=>s=='G'?'#17a34a':s=='Y'?'#f0b000':s=='C'?'#e03131':null;
+  const colOf=s=>s=='G'?'#17a34a':s=='Y'?'#f0b000':s=='C'?'#e03131':s=='V'?'#f08c8c':null;
   const ringRows=rows.filter(q=>q.k[0]=='r');
   for(let i=0;i<H0.length;i++){const h=H0[i];if(h.t<t0)continue;const x=xs(h.t),xw=Math.max(1,(W-L-R)/win*0.1+0.6);
     ringRows.forEach(rw=>{if(h.m=='f'||h.m=='a'){tx.fillStyle=h.m=='f'?'#9aa1ab':'#e03131';tx.globalAlpha=h.m=='f'?.8:.55;tx.fillRect(x,rw.y+2,xw,rw.h-4);tx.globalAlpha=1;return}const p=ST.seq[rw.r].find(p=>h.st[p-1]!='R');if(!p)return;tx.fillStyle=colOf(h.st[p-1]);tx.fillRect(x,rw.y+2,xw,rw.h-4)});
@@ -618,7 +696,7 @@ function chart(){
   tx.textAlign='center';tx.font='700 11px Figtree,sans-serif';
   ringRows.forEach(rw=>{const sq=ST.seq[rw.r];let cur=null,start=0;const flush=t=>{if(cur&&xs(t)-xs(start)>16){tx.fillStyle='#fff';tx.fillText(String(cur),(xs(Math.max(start,t0))+xs(t))/2,rw.y+rw.h/2)}};
     for(const h of H0){if(h.t<t0)continue;const p=sq.find(p=>h.st[p-1]=='G')||null;if(p!==cur){flush(h.t);cur=p;start=h.t}
-      sq.forEach(q=>{if(h.end[q-1]){tx.fillStyle='#111';tx.fillText(h.end[q-1]=='G'?'G':'M',xs(h.t)+7,rw.y+rw.h/2)}})}
+      sq.forEach(q=>{if(h.end[q-1]){tx.fillStyle='#111';tx.fillText(h.end[q-1],xs(h.t)+7,rw.y+rw.h/2)}})}
     flush(S.t)});
   tx.strokeStyle=line;tx.lineWidth=1;tx.fillStyle=mute;tx.font='11px Figtree,sans-serif';tx.textAlign='center';
   for(let s=Math.ceil(t0/10)*10;s<=t1;s+=10){if(s<0)continue;const x=xs(s);tx.beginPath();tx.moveTo(x,4);tx.lineTo(x,y);tx.stroke();if(W>=520||s%20==0)tx.fillText(s+'s',x,y+9)}
@@ -641,13 +719,13 @@ function status(){
   const G=ST.groups[S.grp];
   if(S.mode!='run'){nowEl.textContent=(S.mode=='flash'?'Startup flash':'Startup all red')+' · '+Math.max(0,S.modeT).toFixed(1)+' s left (sheet 1.3)'}else nowEl.textContent=(g.length?g.map(p=>'Ø'+p).join(' + ')+' green':'All red / clearing')+(G?' · barrier group '+G.map(p=>'Ø'+p).join(' '):'');
   stb.innerHTML=PH.map(p=>{const P=S.ph[p],t=T(p);if(!en(p))return `<tr><td>Ø${p}</td><td><span class="chip X">off</span></td><td colspan="5" class="why">not enabled / no ring</td></tr>`;
-    const cls=P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'C':'R',lab=S.mode=='flash'?'FL':S.mode=='allred'?'AR':P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'RC':'R';
+    const cls=P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'C':'R',lab=S.mode=='flash'?'FL':S.mode=='allred'?'AR':P.rrHold?'RR':P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'RC':'R';
     const mn=P.st=='G'?Math.max(0,t.min-P.gT):null,gp=P.st=='G'?Math.max(0,(P.ag??t.pass)-P.gap):null,mx=P.st=='G'&&t.max>0?Math.max(0,t.max-P.maxT):null;
     const ped=P.st=='G'&&P.ped=='W'?'Walk '+Math.max(0,t.walk-P.pT).toFixed(0):P.st=='G'&&P.ped=='F'?'FDW '+Math.max(0,t.pclr-P.pT).toFixed(0):'';
     const calls=(vDem(p)&&P.st!='G'?'<b class="v" title="vehicle call">V</b>':'')+(pDem(p)?'<b class="p" title="ped call">P</b>':'');
     return `<tr><td>Ø${p}<span class="why"> R${ringOf(p)+1}</span></td><td><span class="chip ${cls}">${lab}</span></td><td class="n mono">${fmt(mn)}</td><td class="n mono">${gp==null?'':fmt(gp)+'<span class="why">/'+(P.ag??t.pass).toFixed(1)+'</span>'}</td><td class="n mono">${mx==null?'':(P.maxT>0?fmt(mx):'<span class="why">held</span>')}</td><td class="mono" style="font-size:13px">${ped}</td><td class="calls">${calls}</td></tr>`}).join('');
   whys.innerHTML=S.mode!='run'?'<div class="why">Power-up sequence: no calls are registered and no phase timers run until the startup phases begin.</div>':[0,1,2,3].map(r=>{const R=S.ring[r];if(R.cur!=null&&S.ph[R.cur].st=='G'){const p=R.cur;const w=R.ready?'holding at the barrier for the other ring(s)':S.ph[p].why;return `<div class="why"><b style="color:var(--ink)">Ø${p}:</b> ${esc(w)}</div>`}
-    if(R.pend!=null)return `<div class="why"><b style="color:var(--ink)">Ø${R.pend}:</b> waiting in red: not concurrent with the phase running in another ring</div>`;return ''}).join('');
+    if(R.pend!=null)return `<div class="why"><b style="color:var(--ink)">Ø${R.pend}:</b> ${S.ph[R.pend].rrHold?'red revert (1.2): '+rrLeft(R.pend).toFixed(1)+' s of red left before it can go green again':'waiting in red: not concurrent with the phase running in another ring'}</div>`;return ''}).join('');
   document.getElementById('clock').textContent=S.t.toFixed(1)+' s';
   document.getElementById('log').innerHTML=S.log.slice(0,40).map(l=>`<li>${esc(l)}</li>`).join('');
   document.querySelector('#dl tbody').innerHTML=MOVES.map(([m,hd,ls])=>{const s=S.stats[m],wq=ls.reduce((a,l)=>a+LANES[l].cars.filter(c=>c.s<LANES[l].stopS&&c.v<3).length+LANES[l].pend,0);
@@ -658,8 +736,8 @@ function status(){
 // ---------- sheets ----------
 let tab='t21';
 const sheetEl=document.getElementById('sheet'),shint=document.getElementById('shint'),checksEl=document.getElementById('checks');
-const TABS=[['t13','1.3 Startup'],['t14','1.4 Channels'],['t21','2.1 Phase Timing'],['t22','2.2 Phase Options'],['t24','2.3 / 2.4 Rings'],['t25','2.5 Concurrency'],['t41','4.1 Vehicle Detectors']];
-const HINT={t14:'Each column is a controller output channel, which drives one load switch (LS) in the 332 output file. Type: V vehicle, P ped, O overlap, E ped overlap. Source: the phase (or overlap letter) that drives it; . or 0 = disabled. Flash Red / Flash Yel set the startup and automatic flash; channels with neither are dark; Alt ½ Hz flashes on the other half-second. Field wiring comes from the plan\'s conductor schedule. Changes show on the intersection right away.',t13:'Takes effect at the next power-up: press Power cycle. Startup phases must be compatible (one per ring, concurrent on 2.5). . = red, no timers · W = green with Walk · G = green without Walk · Y = yellow · R = red clearance. Startup calls last one cycle. Flash colours come from the 1.4 tab.',t21:'Seconds. "/10" rows are tenths on the real controller (3.6 s is stored as 36); type seconds here. Changes take effect on the next interval.',
+const TABS=[['t12','1.2 Unit Setup'],['t13','1.3 Startup'],['t14','1.4 Channels'],['t21','2.1 Phase Timing'],['t22','2.2 Phase Options'],['t24','2.3 / 2.4 Rings'],['t25','2.5 Concurrency'],['t41','4.1 Vehicle Detectors']];
+const HINT={t12:'Unit-wide values. Min Yellow is a floor under every Yel/10 on 2.1; Red Revert is the shortest red before the same phase can go green again (red clearance on 2.1 counts toward it). Auto Ped Clear only matters under manual control. Changes take effect on the next interval.',t14:'Each column is a controller output channel, which drives one load switch (LS) in the 332 output file. Type: V vehicle, P ped, O overlap, E ped overlap. Source: the phase (or overlap letter) that drives it; . or 0 = disabled. Flash Red / Flash Yel set the startup and automatic flash; channels with neither are dark; Alt ½ Hz flashes on the other half-second. Field wiring comes from the plan\'s conductor schedule. Changes show on the intersection right away.',t13:'Takes effect at the next power-up: press Power cycle. Startup phases must be compatible (one per ring, concurrent on 2.5). . = red, no timers · W = green with Walk · G = green without Walk · Y = yellow · R = red clearance. Startup calls last one cycle. Flash colours come from the 1.4 tab.',t21:'Seconds. "/10" rows are tenths on the real controller (3.6 s is stored as 36); type seconds here. Changes take effect on the next interval.',
   t22:'Click a cell to mark an X.',
   t24:'2.4: mark Enable, then exactly one ring per enabled phase. 2.3: the order each ring serves its phases. Signal heads: which phase drives each set of heads (the channel idea from sheet 1.4). Changing any of these restarts the controller, like loading a new database.',
   t25:'Row = phase; mark the phases in other rings it may run with. Must be mutual (mirror across the diagonal). Grey cells are same-ring pairs, which can never be concurrent. Amber cells have no matching X in the mirror cell. Changes restart the controller.',
@@ -673,7 +751,7 @@ function structureLine(){
   return `<div class="scroll"><table class="rb"><tr><th></th>${ST.groups.map((G,i)=>`<th>Barrier group ${i+1}</th>`).join('')}</tr>${rings.map(r=>`<tr><th>Ring ${r+1}</th>${cells(r)}</tr>`).join('')}</table></div>`;
 }
 function renderChecks(){
-  if(tab!='t24'&&tab!='t25'&&tab!='t13'&&tab!='t14'){checksEl.innerHTML='';return}
+  if(tab!='t24'&&tab!='t25'&&tab!='t13'&&tab!='t14'&&tab!='t12'){checksEl.innerHTML='';return}
   const it=ST.issues.map(m=>`<li class="bad">${esc(m)}</li>`).join('')+ST.info.map(m=>`<li>${esc(m)}</li>`).join('');
   checksEl.innerHTML=`<div class="chk"><b>Resulting ring-and-barrier structure</b>${structureLine()}<ul>${it||'<li class="ok">No problems found.</li>'}</ul></div>`;
 }
@@ -681,6 +759,17 @@ function renderSheet(){
   document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k==tab}" class="${k==tab?'on':''}" data-t="${k}">${l}</button>`).join('');
   const phHead=lab=>'<tr><th class="rl">'+lab+'</th>'+PH.map(p=>`<th>Ø${p}</th>`).join('')+'</tr>';
   let h='';
+  if(tab=='t12'){const u=cfg.u;
+    h='<div class="grid2" style="align-items:start"><div><h3 class="sh">1.2 Unit Setup</h3><table class="sheet">'+
+      `<tr><th class="rl">Auto Ped Clear</th><td><select id="u-apc" data-s="u" data-k="apc" data-p="0" aria-label="Auto Ped Clear"><option value="1"${u.apc?' selected':''}>Yes</option><option value="0"${u.apc?'':' selected'}>No</option></select></td><td class="why" style="text-align:left;padding:0 8px;font-size:13px">yes / no</td></tr>`+
+      `<tr><th class="rl">Red Revert</th>${num('u','rr',0,u.rr,'Red revert seconds',70)}<td class="why" style="text-align:left;padding:0 8px;font-size:13px">0–25.5 s (2 s default)</td></tr>`+
+      `<tr><th class="rl">Min Yellow Time</th>${num('u','miny',0,u.miny,'Minimum yellow seconds',70)}<td class="why" style="text-align:left;padding:0 8px;font-size:13px">0–25.5 s (3 s default)</td></tr>`+
+      `<tr><th class="rl">Texas Diamond Mode</th><td><select id="u-td" data-s="u" data-k="td" data-p="0" aria-label="Texas Diamond Mode"><option value="0"${u.td?'':' selected'}>Disable</option><option value="1"${u.td?' selected':''}>Enable</option></select></td><td class="why" style="text-align:left;padding:0 8px;font-size:13px">en / disable</td></tr>`+
+      `<tr><th class="rl">Texas Diamond Type</th><td><select id="u-tdt" data-s="u" data-k="tdt" data-p="0" aria-label="Texas Diamond Type">${['3-phase','4-phase','separate'].map(v=>`<option${u.tdt==v?' selected':''}>${v}</option>`).join('')}</select></td><td class="why" style="text-align:left;padding:0 8px;font-size:13px">3 / 4 phase / separate intersections</td></tr></table></div>`+
+      '<div><h3 class="sh">Cabinet: manual control</h3><p class="why" style="margin:4px 0 8px">Not on the sheet. With Manual Control Enable (MCE) on, greens hold until someone presses Interval Advance, the way a police officer runs the signal by hand. Yellow and red clearance always time. Auto Ped Clear decides whether Interval Advance can cut the ped clearance short.</p>'+
+      `<div class="bar" style="flex-wrap:wrap;gap:6px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="mce" ${S.mce?'checked':''}> Manual Control Enable</label><button data-act="adv">Interval Advance</button></div>`+
+      '<p class="why" style="margin-top:8px">Try: push 2P, turn on MCE, then press Interval Advance during Walk and again during the flashing Don\'t Walk, with Auto Ped Clear Yes and No.</p></div></div>';
+  }
   if(tab=='t14'){const C=cfg.ch,W=cfg.wire;
     const wl=n=>[...HEADS.filter(([h])=>W[h]==n).map(([h])=>h.replace('EBL','EB L').replace('EBT','EB T').replace('WBL','WB L').replace('WBT','WB T')),...XW.filter(x=>W[x.k]==n).map(x=>XWL[x.k].match(/\((.*)\)/)[1]+' peds')].join('<br>')||'<span class="why">–</span>';
     const srcv=c=>c.src>0?(c.ty=='O'||c.ty=='E'?'ABCDEFGHIJKLMNOP'[c.src-1]:c.src):'.';
@@ -741,12 +830,15 @@ sheetEl.addEventListener('input',e=>{const i=e.target,s=i.dataset.s,k=i.dataset.
     else if(k=='src'){const v=i.value.trim().toUpperCase();c.src=v==''||v=='.'||v=='0'?0:/^[A-P]$/.test(v)?v.charCodeAt(0)-64:Math.max(0,Math.min(16,Math.round(+v)||0))}
     else{c[k]=i.checked;if(k=='fr'&&i.checked)c.fy=false;if(k=='fy'&&i.checked)c.fr=false;if(k=='fr'||k=='fy'){const o=document.getElementById('ch-'+(k=='fr'?'fy':'fr')+'-'+p);if(o)o.checked=false}}
     rebuild();renderChecks();status()}
+  else if(s=='u'){const u=cfg.u;if(k=='apc'||k=='td')u[k]=i.value=='1';else if(k=='tdt')u.tdt=i.value;else u[k]=Math.min(25.5,val());rebuild();renderChecks()}
   else if(s=='wire'){cfg.wire[k]=Math.max(1,Math.min(16,Math.round(val())||1));rebuild();renderChecks();status()}
 });
-sheetEl.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a=='power')restart();else if(a=='ch-site'||a=='ch-cal'){cfg.ch=chanDefault(a=='ch-site'?'site':'caltrans');cfg.wire={...WIRE0};rebuild();renderSheet();status()}});
+sheetEl.addEventListener('change',e=>{if(e.target.id=='mce'){S.mce=e.target.checked;log('Manual Control Enable '+(S.mce?'ON':'OFF'));if(!S.mce)PH.forEach(p=>S.ph[p].adv=false);status()}});
+sheetEl.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a=='power')restart();else if(a=='adv')intervalAdvance();else if(a=='ch-site'||a=='ch-cal'){cfg.ch=chanDefault(a=='ch-site'?'site':'caltrans');cfg.wire={...WIRE0};rebuild();renderSheet();status()}});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderSheet()});
 const YN=b=>b?'X':'';
 function toTSV(){
+  if(tab=='t12'){const u=cfg.u;return ['Auto Ped Clear\t'+(u.apc?'Yes':'No'),'Red Revert\t'+u.rr,'Min Yellow Time\t'+u.miny,'Texas Diamond Mode\t'+(u.td?'Enable':'Disable'),'Texas Diamond Type\t'+u.tdt].join('\n')}
   if(tab=='t14'){const C=cfg.ch,sv=c=>c.src>0?(c.ty=='O'||c.ty=='E'?'ABCDEFGHIJKLMNOP'[c.src-1]:c.src):'.';
     return ['Channel\t'+CH.join('\t'),'Type\t'+CH.map(n=>C[n].ty).join('\t'),'Source\t'+CH.map(n=>sv(C[n])).join('\t'),'Alt 1/2 Hz\t'+CH.map(n=>YN(C[n].alt)).join('\t'),'Flash Red\t'+CH.map(n=>YN(C[n].fr)).join('\t'),'Flash Yel\t'+CH.map(n=>YN(C[n].fy)).join('\t'),'',...[...HEADS,...XW.map(x=>[x.k,XWL[x.k]])].map(([k,l])=>`Wired: ${l}\t${cfg.wire[k]}`)].join('\n')}
   if(tab=='t13'){const su=cfg.su;return ['Phase #\t'+PH.join('\t'),'Startup Phases\t'+PH.map(p=>su.st[p]).join('\t'),'Next Phase\t'+PH.map(p=>YN(su.next[p])).join('\t'),'Startup Veh Call\t'+PH.map(p=>su.vc[p]?'On':'').join('\t'),'Startup Ped Call\t'+PH.map(p=>su.pc[p]?'On':'').join('\t'),'','Startup Flash\t'+su.flash,'Startup All Red\t'+su.allred].join('\n')}
@@ -762,7 +854,12 @@ document.getElementById('apply').addEventListener('click',()=>{
   const m=document.getElementById('pastemsg');const rows=document.getElementById('paste').value.split(/\r?\n/).map(r=>r.split('\t')).filter(r=>r[0]&&r[0].trim());let n=0,str=false;
   const lab=r=>r[0].trim().toLowerCase(),cell=(r,i)=>(r[i+1]??'').trim();
   rows.forEach(r=>{const L=lab(r);
-    if(tab=='t14'){const C=cfg.ch;
+    if(tab=='t12'){const u=cfg.u,v=cell(r,0);
+      if(L=='auto ped clear'){u.apc=yes(v);n++}else if(L=='red revert'){u.rr=Math.min(25.5,Math.max(0,parseFloat(v)||0));n++}
+      else if(L=='min yellow time'||L=='min yellow'){u.miny=Math.min(25.5,Math.max(0,parseFloat(v)||0));n++}
+      else if(L=='texas diamond mode'){u.td=/^(en|y|1|on)/i.test(v);n++}else if(L=='texas diamond type'){u.tdt=/^3/.test(v)?'3-phase':/^s/i.test(v)?'separate':'4-phase';n++}
+      rebuild()}
+    else if(tab=='t14'){const C=cfg.ch;
       if(L=='type'){CH.forEach((c,i)=>{const v=cell(r,i).toUpperCase();if(['V','P','O','E'].includes(v))C[c].ty=v});n++}
       else if(L=='source'){CH.forEach((c,i)=>{const v=cell(r,i).toUpperCase();C[c].src=v==''||v=='.'||v=='0'?0:/^[A-P]$/.test(v)?v.charCodeAt(0)-64:Math.max(0,Math.min(16,Math.round(+v)||0))});n++}
       else if(L=='alt 1/2 hz'||L=='alt ½ hz'){CH.forEach((c,i)=>C[c].alt=yes(cell(r,i)));n++}
