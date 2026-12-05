@@ -23,7 +23,7 @@ Nothing you change is saved. Reloading the page starts over from the example she
 
 - **Long Beach Blvd** runs east–west, with 3 through lanes and a left-turn pocket each way. **Indianapolis Ave** runs north–south with 2 lanes each way.
 - **Loops** are drawn where they are on the plan: the 345 ft advance loops, the stop-line loops and the left-turn pocket loops. The small numbers are detector numbers from sheet 4.1. A loop **lights blue** while a car is on it.
-- **Signal heads** and **ped heads** show what each approach sees.
+- **Signal heads** and **ped heads** show what each approach sees. The label under each head is the phase driving it through sheet 1.4. If the channel is off or its phase isn't enabled, the head goes **dark** and the label says *dark*. Cars treat a dark head as a stop.
 - **Peds** are dots in the crosswalks. A ped dot **outlined in red** was still in the crosswalk when its phase went yellow. That means Ped Clr is too short.
 - **Click a lane** to drop a car there. This is the easiest way to place a call exactly when you want one.
 
@@ -52,7 +52,7 @@ Nothing you change is saved. Reloading the page starts over from the example she
 ### Traffic sliders and ped buttons
 
 - Long Beach Blvd through volume, left-turn volume, Indianapolis volume and peds per hour. Cars arrive at random, so no two cycles are the same.
-- **Push 2P / 6P / 3P / 4P** press a ped button, the same as a pedestrian would.
+- **Push 2P / 6P / 3P / 4P** press a ped button, the same as a pedestrian would. A button greys out when its crosswalk has no working ped channel on 1.4.
 
 ### Timing strip chart · last 120 s
 
@@ -75,22 +75,25 @@ Each tab is one sheet, laid out like the paper sheet. Under the tabs are a hint 
 
 | Tab | Sheet | What you can edit | When it takes effect |
 |---|---|---|---|
-| **1.3 Startup** | Unit › Startup | Startup Phases (`.` W G Y R), Next Phase, Startup Veh Call, Startup Ped Call, Startup Flash, Startup All Red, plus the flash color of each set of heads (from 1.4) | Next **Power cycle** |
+| **1.3 Startup** | Unit › Startup | Startup Phases (`.` W G Y R), Next Phase, Startup Veh Call, Startup Ped Call, Startup Flash, Startup All Red | Next **Power cycle** |
+| **1.4 Channels** | Unit › Channel Setup | For all 16 channels: Type (V/P/O/E), Source, Alt ½ Hz, Flash Red, Flash Yel. Also the plan's field wiring: which load switch each set of heads and each crosswalk is wired to | Right away (flash colors show at the next Power cycle) |
 | **2.1 Phase Timing** | Phases › Phase Timings | Min Grn, Pass/10, Max 1, Yel/10, Red/10, Walk, Ped Clr, TBR, TTR, Reduce/10, Min Gp/10 | Next interval |
 | **2.2 Phase Options** | Phases › Phase Options | Min Veh Recall, Max Veh Recall, Ped Recall, Dual Entry, Detector Lock | Right away |
-| **2.3 / 2.4 Rings** | Phases › Enable / Sequence | Enable row, ring X's, each ring's sequence (2.3), and which phase drives each set of signal heads (the channel idea from 1.4) | Restarts the controller |
+| **2.3 / 2.4 Rings** | Phases › Enable / Sequence | Enable row, ring X's, and each ring's sequence (2.3) | Restarts the controller |
 | **2.5 Concurrency** | Phases › Concurrency | The phase-by-phase concurrency grid | Restarts the controller |
 | **4.1 Vehicle Detectors** | Detectors › Vehicle | For each loop on the plan: Call Phase, Call, Passage, Yellow Lock, Red Lock, Delay, Extend | Right away |
 
 **Entering values.** Type **seconds** in the "/10" rows: 3.6, not 36. On the real controller, those rows store tenths, so 3.6 s is entered as 36. Click a checkbox cell to mark or clear an X.
 
-**Built-in checks.** The 1.3, 2.3/2.4 and 2.5 tabs show the **resulting ring-and-barrier structure**: the barrier groups the controller worked out from your sheets, ring by ring. Below it is a list of problems, for example:
+**Built-in checks.** The 1.3, 1.4, 2.3/2.4 and 2.5 tabs show the **resulting ring-and-barrier structure**: the barrier groups the controller worked out from your sheets, ring by ring. Below it is a list of problems, for example:
 
 - concurrency that isn't mutual (2.5 shows the unmatched cell in amber)
 - a phase in two rings, or enabled but in no ring
 - two same-ring phases marked concurrent (grey cells on 2.5)
 - a loop calling a phase that isn't enabled
-- signal heads assigned to a disabled phase
+- heads wired to a disabled channel, or to one driven by a phase that isn't enabled (the heads go dark)
+- an enabled phase with no vehicle channel, or Walk time with no ped channel
+- a ped channel set to flash, or a channel that's enabled with no heads wired to it
 - startup phases that aren't compatible, such as Ø2 + Ø3
 
 A real controller usually just refuses the entry or behaves oddly. The simulator explains *why*.
@@ -114,6 +117,8 @@ The **Preset** menu above the tabs loads a complete database. Each preset change
 | Lagging Ø1 left | 2.3 Ring 1 = 2, 1, 3, 4 | Same phases, different order: Ø2 runs with Ø5, then Ø1 runs with Ø6 |
 | Concurrency typo (row 5 missing Ø1) | One X removed on 2.5 | Amber cell and a check message; Ø1 and Ø5 no longer run together |
 | Startup error: Ø2 + Ø3 (1.3) | Ø3 also set to G on sheet 1.3 | The 1.3 tab flags it. On Power cycle the log shows Ø3 skipped |
+| Caltrans default 1.4 left unchanged | Pre-printed channel sheet: channels 11 and 12 driven by Ø8 | NB heads go **dark** and NB is never served. The 3P button greys out. Fix channels 11 and 12 to source 3 |
+| Flash: Long Beach yellow, Alt ½ Hz (1.4) | Channels 2 and 8 flash yellow; Indianapolis channels on Alt ½ Hz | Press Power cycle: the main street flashes yellow, alternating with the side street's red |
 | Caltrans default 2.4/2.5 left unchanged | All 8 phases enabled, 3/4 concurrent with 7/8 | The check list shows everything left dangling |
 
 ---
@@ -144,10 +149,15 @@ Do these in order. Each one takes a few minutes. Start each one from the **Examp
 11. **Lead or lag.** Load *Lagging Ø1 left*. Only the 2.3 sequence changed. Watch which left runs with which through on the strip chart.
 12. **Power-up.** On the 1.3 tab, press **Power cycle now**. Watch the flash, then the all red, then Ø2 + Ø6 green, and the startup calls sending the first cycle to every phase. Then try these, pressing Power cycle each time:
     - Set Ø2 to **Y**. The main street goes straight from flash to yellow.
-    - Set the Long Beach Blvd heads to flash **Yellow**.
+    - On the 1.4 tab, change channels 2 and 8 (the Long Beach Blvd throughs) from Flash Red to **Flash Yel**.
     - Turn off every Startup Veh Call and mark **Next Phase** on Ø4. The controller goes straight across the barrier to Ø4.
     - Load *Startup error: Ø2 + Ø3* and read the check.
-13. **Fill a sheet yourself.** Reset to the example sheet. Then enter your own instructor's values for 2.1, 2.2 and 4.1 from your homework. Watch for anything that surprises you, and explain it using the reason line and the log.
+13. **Channels (1.4).** Open the 1.4 tab and watch the **Output now** row follow the intersection. Then:
+    - Load *Caltrans default 1.4 left unchanged*. NB goes dark. Read the check messages, then set the Source for channels 11 and 12 to 3. NB lights up, and the 3P button works again.
+    - Disable channel 9 (Source `.`). The north-leg ped heads go dark, and the check says Ø6 has Walk time but no ped channel.
+    - Load *Flash: Long Beach yellow, Alt ½ Hz* and press **Power cycle (see flash)**. Watch which channels show FR and which show FY in the Output now row, and how Alt ½ Hz makes them alternate.
+    - Clear every Flash Red and Flash Yel and press Power cycle. The check explains that the cabinet now does a hard flash.
+14. **Fill a sheet yourself.** Reset to the example sheet. Then enter your own instructor's values for 2.1, 2.2 and 4.1 from your homework. Watch for anything that surprises you, and explain it using the reason line and the log.
 
 ---
 
@@ -155,7 +165,7 @@ Do these in order. Each one takes a few minutes. Start each one from the **Examp
 
 It's a teaching model, not a full controller. Use it to build intuition, not to check a real database.
 
-- No coordination (cycle, splits, offsets), overlaps, preemption, CBR or variable initial (Added Init), and no Simultaneous Gap, Soft Recall or most other 2.2 options.
+- No coordination (cycle, splits, offsets), overlaps (a head on an overlap channel stays dark), preemption, CBR or variable initial (Added Init), and no Simultaneous Gap, Soft Recall or most other 2.2 options.
 - Left turns are protected-only. Right turns aren't modelled.
 - Startup flash is drawn as flashing red or yellow heads, but cars treat flashing red as stop and flashing yellow as go. They don't do a real stop-then-proceed.
 - Timing values are samples. On the sheets you turn in, use the values your instructor gives you.

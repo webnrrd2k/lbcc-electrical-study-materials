@@ -58,6 +58,9 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 .sheet th{padding:4px 6px;background:var(--panel);color:var(--ink);white-space:nowrap}
 .sheet th.rl{text-align:left;position:sticky;left:0;z-index:1}
 .sheet td input[type=text]{width:58px;border:0;background:transparent;color:var(--ink);font:15px "IBM Plex Mono",monospace;text-align:center;padding:7px 2px;min-height:36px}
+.ch14 td input[type=text]{width:40px}
+.ch14 td select{font-family:Figtree,sans-serif;font-weight:600}
+.ch14 .chout{font:12px "IBM Plex Mono",monospace;min-width:40px;height:30px}
 .sheet td select{border:0;background:transparent;color:var(--ink);font:15px "IBM Plex Mono",monospace;min-height:36px;padding:4px 6px;width:100%;text-align:center}
 .sheet td input[type=text]:focus{background:color-mix(in srgb,var(--blu) 12%,transparent)}
 .sheet td.off{background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--line) 70%,transparent) 6px 7px)}
@@ -92,7 +95,7 @@ details summary{cursor:pointer;font-weight:600}
 <header>
   <div>
     <h1>Signal timing simulator</h1>
-    <p class="sub">Long Beach Blvd &amp; Indianapolis Ave · actuated, dual-ring · edit the timing sheets below (1.3, 2.1–2.5, 4.1) and watch the intersection respond</p>
+    <p class="sub">Long Beach Blvd &amp; Indianapolis Ave · actuated, dual-ring · edit the timing sheets below (1.3, 1.4, 2.1–2.5, 4.1) and watch the intersection respond</p>
   </div>
 </header>
 
@@ -172,6 +175,7 @@ details summary{cursor:pointer;font-weight:600}
         <li><b>A concurrency typo.</b> Pick <i>Concurrency typo</i>. The 2.5 tab shows an amber cell and a red check message, and the strip chart shows Ø1 and Ø5 no longer running together. Fix the missing X.</li>
         <li><b>Lead or lag.</b> Pick <i>Lagging Ø1 left</i>: only the 2.3 sequence changed, yet Ø2 now starts with Ø5 and Ø1 follows with Ø6.</li>
         <li><b>Power-up (1.3).</b> Press <i>Power cycle</i> and watch: startup flash, then all red, then Ø2 + Ø6, with startup calls sending the first cycle to every phase. Try starting in Y, or set Long Beach Blvd to flash yellow in the 1.3 tab. Then pick <i>Startup error: Ø2 + Ø3</i>.</li>
+        <li><b>Channels (1.4).</b> Pick <i>Caltrans default 1.4 left unchanged</i>: the NB heads go dark and the east-leg ped button greys out, because their load switches are still driven by Ø8. Fix channels 11 and 12 on the 1.4 tab and watch the <i>Output now</i> row. Then pick <i>Flash: Long Beach yellow, Alt ½ Hz</i> and press Power cycle.</li>
         <li><b>Fixed time.</b> Pick <i>Max recall everywhere</i>. Every phase runs to Max regardless of traffic: compare the delay table with actuated operation.</li>
       </ol>
       <p class="hint">Simplified model: no coordination, overlaps, preemption, unit minimum yellow, CBR or variable initial. Left turns are protected-only; right turns aren't modelled. Rings and concurrency are fully editable; barrier groups are worked out from 2.5. Detector layout follows your plan sheet; timing values are samples.</p>
@@ -186,6 +190,19 @@ const PH=[1,2,3,4,5,6,7,8];
 const T21=[['min','Min Grn','s'],['pass','Pass/10','s'],['max','Max 1','s'],['yel','Yel/10','s'],['red','Red/10','s'],['walk','Walk','s'],['pclr','Ped Clr','s'],['tbr','TBR','s'],['ttr','TTR','s'],['rdc','Reduce/10','s'],['mgap','Min Gp/10','s']];
 const T22=[['minR','Min Veh Recall'],['maxR','Max Veh Recall'],['pedR','Ped Recall'],['dual','Dual Entry'],['lock','Detector Lock']];
 const T41=[['cp','Call Phase','n'],['call','Call','b'],['pass','Passage','b'],['ylock','Yellow Lock','b'],['rlock','Red Lock','b'],['delay','Delay','s'],['ext','Extend','s']];
+// ---------- sheet 1.4 channels ----------
+// Field wiring from the plan: which load switch (= controller channel) each set of heads is wired to.
+// The NB heads sit on the Ø8 load switches (11, 12), like the NB loops sit in the Ø8 detector slots.
+const WIRE0={EBL:7,EBT:2,WBL:1,WBT:8,NB:11,SB:5,X0:3,X1:9,X2:12,X3:6};
+const LS_LABEL=['','LS 1','LS 2','LS 3','LS 4','LS 5','LS 6','LS 7','LS 8','LS 9','LS 10','LS 11','LS 12','aux','aux','aux','aux'];
+const CH=[...Array(16)].map((_,i)=>i+1);
+function chanDefault(kind){
+  // Caltrans default for the 332 output file: Ø1, Ø2, Ø2P, Ø3, Ø4, Ø4P, Ø5, Ø6, Ø6P, Ø7, Ø8, Ø8P, then Overlaps A–D
+  const ty=['V','V','P','V','V','P','V','V','P','V','V','P','O','O','O','O'],src=[1,2,2,3,4,4,5,6,6,7,8,8,1,2,3,4];
+  const c={};CH.forEach(n=>c[n]={ty:ty[n-1],src:src[n-1],alt:false,fr:ty[n-1]=='V'||ty[n-1]=='O',fy:false});
+  if(kind=='site'){ // this intersection: Ø3 NB on load switches 11/12, Ø7/Ø8 and overlaps unused
+    c[4]={...c[4],src:0,fr:false};c[10]={...c[10],src:0,fr:false};c[11].src=3;c[12].src=3;[13,14,15,16].forEach(n=>{c[n].src=0;c[n].fr=false})}
+  return c}
 const HEADS=[['EBL','EB left (Long Beach)'],['EBT','EB through (Long Beach)'],['WBL','WB left (Long Beach)'],['WBT','WB through (Long Beach)'],['NB','NB Indianapolis'],['SB','SB Indianapolis']];
 // detectors present on the plan: zones are [lane, near, far] in feet upstream of the stop line
 const DETS=[
@@ -206,8 +223,9 @@ function baseCfg(){
   const rg=[0,1,2,3].map(()=>Object.fromEntries(PH.map(p=>[p,false])));
   [1,2,3,4].forEach(p=>rg[0][p]=true);[5,6].forEach(p=>rg[1][p]=true);
   const cc=mat();[[1,5],[1,6],[2,5],[2,6]].forEach(([a,b])=>{cc[a][b]=cc[b][a]=true});
-  const su={st:Object.fromEntries(PH.map(p=>[p,p==2||p==6?'G':'.'])),next:Object.fromEntries(PH.map(p=>[p,false])),vc:Object.fromEntries(PH.map(p=>[p,p<=6])),pc:Object.fromEntries(PH.map(p=>[p,false])),flash:6,allred:4,fc:{EBL:'R',EBT:'R',WBL:'R',WBT:'R',NB:'R',SB:'R'}};
-  return {t,o,d,rg,cc,seq:['1,2,3,4','5,6','',''],hd:{EBL:5,EBT:2,WBL:1,WBT:6,NB:3,SB:4},su};
+  const su={st:Object.fromEntries(PH.map(p=>[p,p==2||p==6?'G':'.'])),next:Object.fromEntries(PH.map(p=>[p,false])),vc:Object.fromEntries(PH.map(p=>[p,p<=6])),pc:Object.fromEntries(PH.map(p=>[p,false])),flash:6,allred:4};
+  const ch=chanDefault('site');
+  return {t,o,d,rg,cc,seq:['1,2,3,4','5,6','',''],ch,wire:{...WIRE0},su};
 }
 const PRESETS=[
  ['Example sheet (study guide values)','The sample timing from the study guide. 2.4: phases 1–6, Ring 1 = 1–4, Ring 2 = 5–6. 2.5: 1/2 with 5/6; 3 and 4 run alone (split phase).',c=>c],
@@ -218,10 +236,12 @@ const PRESETS=[
  ['Max recall everywhere (fixed time)','Max Veh Recall on all six phases: every phase times to Max 1 every cycle, like a pre-timed signal.',c=>{[1,2,3,4,5,6].forEach(p=>c.o[p].maxR=true);return c}],
  ['Right-turn-lane delay on Ø4 stop line','Detector 12 has a 6 s Delay, so a car must wait 6 s on red before it calls Ø4. Short visits (right on red) don\'t bring up the side street.',c=>{c.d[12].delay=6;return c}],
  ['Standard 8-phase side street (NB on Ø8)','What if Indianapolis ran both directions together? Ø3 disabled; NB heads and loops 22/23/26 moved to Ø8 (their default slot-map phase); 2.4 Ring 1 = 1,2,4 and Ring 2 = 5,6,8; 2.5 adds 4 with 8. Only safe if the side street has no conflicting lefts. Compare the delay table with split phasing.',c=>{
-   c.o[3].en=false;c.o[8].en=true;c.rg[0][3]=false;c.rg[1][8]=true;c.cc[4][8]=c.cc[8][4]=true;c.seq=['1,2,4','5,6,8','',''];c.hd.NB=8;[22,23,26].forEach(n=>c.d[n].cp=8);c.t[8]={...c.t[3]};return c}],
+   c.o[3].en=false;c.o[8].en=true;c.rg[0][3]=false;c.rg[1][8]=true;c.cc[4][8]=c.cc[8][4]=true;c.seq=['1,2,4','5,6,8','',''];c.ch[11].src=8;c.ch[12].src=8;[22,23,26].forEach(n=>c.d[n].cp=8);c.t[8]={...c.t[3]};return c}],
  ['Lagging Ø1 left (2.3 Ring 1 = 2,1,3,4)','Only the sequence changes: Ø2 now leads and Ø1 lags, so Ø2 runs with Ø5 first, then Ø1 runs with Ø6. Phase numbers don\'t set the order; the 2.3 sequence does.',c=>{c.seq[0]='2,1,3,4';return c}],
  ['Concurrency typo (row 5 missing Ø1)','Row 1 lists Ø5 but row 5 doesn\'t list Ø1. Concurrency must be mutual, so 1 and 5 are treated as conflicting: the lefts can no longer run together. See the 2.5 check messages.',c=>{c.cc[5][1]=false;return c}],
  ['Startup error: Ø2 + Ø3 (1.3)','Sheet 1.3 starts Ø2 and Ø3 together, but they are both in Ring 1 and conflict. Open the 1.3 tab to read the check, then press Power cycle: only the first compatible startup phase starts.',c=>{c.su.st[3]='G';return c}],
+ ['Caltrans default 1.4 left unchanged','Sheet 1.4 still has the pre-printed Caltrans channels. The NB heads and the east-leg ped heads are wired to load switches 11 and 12, which the default drives from Ø8, a phase that isn\'t enabled: NB goes dark and 3P never walks. Fix channels 11 and 12 (source 3) on the 1.4 tab.',c=>{c.ch=chanDefault('caltrans');return c}],
+ ['Flash: Long Beach yellow, Alt ½ Hz (1.4)','Main-street through channels (2, 8) flash yellow; lefts and Indianapolis flash red; the Indianapolis channels flash on the alternate half-hertz. Press Power cycle to see the startup flash.',c=>{c.ch[2].fr=c.ch[8].fr=false;c.ch[2].fy=c.ch[8].fy=true;c.ch[5].alt=c.ch[11].alt=true;c.su.flash=12;return c}],
  ['Caltrans default 2.4/2.5 left unchanged','The pre-printed sheet: all 8 phases enabled, Ring 2 = 5–8, and 3/4 concurrent with 7/8. Ø7/Ø8 have no heads or loops here, so the checks list what that leaves dangling.',c=>{
    PH.forEach(p=>c.o[p].en=true);[7,8].forEach(p=>c.rg[1][p]=true);[[3,7],[3,8],[4,7],[4,8]].forEach(([a,b])=>{c.cc[a][b]=c.cc[b][a]=true});c.seq=['1,2,3,4','5,6,7,8','',''];return c}]];
 
@@ -253,9 +273,28 @@ function rebuild(){
     while(stack.length){const a=stack.pop();mem.push(a);PH.forEach(b=>{if(gOf[b]==null&&conc(a,b)){gOf[b]=g;stack.push(b)}})}groups.push(mem.sort((a,b)=>a-b))});
   groups.forEach(G=>{for(const p of G)for(const q of G)if(p<q&&ringOf[p]!=ringOf[q]&&!conc(p,q))info.push(`Ø${p} and Ø${q} share a barrier group but aren't concurrent (a restricted pair). The controller holds one in red until the other ends.`);
     if(G.length==1)info.push(`Ø${G[0]} has no concurrent phases, so it runs alone with every other ring resting in red (like split phasing).`)});
-  HEADS.forEach(([h,l])=>{const p=cfg.hd[h];if(!en(p))issues.push(`${l} heads are wired to Ø${p||0}, which isn't an enabled phase, so they will stay red (heads).`)});
+  const C=cfg.ch,W=cfg.wire,chName=n=>`Ch ${n} (${LS_LABEL[n]})`;
+  const wiredTo=n=>[...HEADS.filter(([h])=>W[h]==n).map(([h,l])=>l),...XW.filter(x=>W[x.k]==n).map(x=>XWL[x.k])];
+  HEADS.forEach(([h,l])=>{const n=W[h],c=C[n];
+    if(!c)issues.push(`${l} heads are wired to load switch ${n}, which doesn't exist (1.4 field wiring).`);
+    else if(!(c.src>0))issues.push(`${l} heads are wired to ${chName(n)}, but that channel is disabled on 1.4, so the heads are dark.`);
+    else if(c.ty=='P'||c.ty=='E')issues.push(`${l} vehicle heads are wired to ${chName(n)}, which is a ped channel on 1.4 (Type ${c.ty}).`);
+    else if(c.ty=='O')issues.push(`${l} heads are on ${chName(n)}, an overlap channel. Overlaps aren't modelled here (sheet 3.1), so the heads stay dark.`);
+    else if(!en(c.src))issues.push(`${l} heads are on ${chName(n)}, driven by Ø${c.src}, which isn't enabled, so the heads are dark (1.4).`)});
+  XW.forEach(x=>{const n=W[x.k],c=C[n],l=XWL[x.k];if(!c||!(c.src>0))return info.push(`${l}: its ped heads are on a disabled channel, so they stay dark and the push button does nothing.`);
+    if(c.ty!='P')issues.push(`${l} ped heads are wired to ${chName(n)}, which is Type ${c.ty}, not P (1.4).`);
+    else if(!en(c.src))issues.push(`${l} ped heads are on ${chName(n)}, driven by Ø${c.src}P, but Ø${c.src} isn't enabled (1.4).`)});
+  CH.forEach(n=>{const c=C[n];if(c.fr&&c.fy)issues.push(`${chName(n)} is set to both Flash Red and Flash Yel; a channel can only be one (1.4).`);
+    if(!(c.src>0))return;
+    if(!wiredTo(n).length)info.push(`${chName(n)} is enabled (${c.ty}, source ${c.ty=='O'||c.ty=='E'?'OL '+'ABCDEFGHIJKLMNOP'[c.src-1]:'Ø'+c.src}) but no heads are wired to it on this plan. Disable it (press NO on the controller).`);
+    if((c.ty=='V'||c.ty=='P')&&!en(c.src))issues.push(`${chName(n)} is driven by Ø${c.src}, which isn't enabled on 2.4. Disable the channel or move it to a used phase (1.4).`);
+    if((c.ty=='P'||c.ty=='E')&&(c.fr||c.fy))issues.push(`${chName(n)} is a ped channel set to flash. Ped heads should be dark during flash (1.4).`)});
+  PH.forEach(p=>{if(!en(p))return;
+    if(!CH.some(n=>C[n].ty=='V'&&C[n].src==p))issues.push(`Ø${p} has no vehicle channel on 1.4: it times, but no heads light.`);
+    else if(!HEADS.some(([h])=>{const c=C[W[h]];return c&&c.ty=='V'&&c.src==p}))info.push(`Ø${p} has a channel on 1.4, but no heads on the plan are wired to it.`);
+    if(cfg.t[p].walk>0&&!CH.some(n=>C[n].ty=='P'&&C[n].src==p&&wiredTo(n).length))info.push(`Ø${p} has Walk time on 2.1 but no ped channel wired to ped heads, so its ped service never shows.`)});
+  if(!CH.some(n=>C[n].fr||C[n].fy))info.push('No channel has Flash Red or Flash Yel, so the controller drops CVM and the cabinet does the flash (hard flash): all vehicle heads flash red here.');
   DETS.forEach(x=>{const p=cfg.d[x.n].cp;if(p&&!en(p))issues.push(`Det ${x.n} (${x.nm}) calls Ø${p}, which isn't enabled, so its cars are never seen (4.1).`)});
-  PH.forEach(p=>{if(en(p)&&!HEADS.some(([h])=>cfg.hd[h]==p))info.push(`Ø${p} is enabled but no signal heads are wired to it.`)});
   const su=cfg.su,sp=PH.filter(p=>su.st[p]&&su.st[p]!='.');
   sp.forEach(p=>{if(!en(p))issues.push(`1.3 starts Ø${p} (${su.st[p]}), but Ø${p} isn't an enabled phase in a ring.`)});
   const spe=sp.filter(en);
@@ -274,8 +313,17 @@ const ML=420,SLN=200;
 [['NB1',6],['NB2',18]].forEach(([id,x])=>lane(id,'NB','T',[x,50+SLN],[0,-1],SLN,0,44,null));
 [['SB1',-6],['SB2',-18]].forEach(([id,x])=>lane(id,'SB','T',[x,-50-SLN],[0,1],SLN,0,44,null));
 const MOVES=[['EB through','EBT',['EB1','EB2','EB3']],['WB through','WBT',['WB1','WB2','WB3']],['EB left','EBL',['EBL']],['WB left','WBL',['WBL']],['Indianapolis NB','NB',['NB1','NB2']],['Indianapolis SB','SB',['SB1','SB2']]];
-const XW=[{hd:'EBT',a:[-30,45],b:[30,45]},{hd:'WBT',a:[-30,-45],b:[30,-45]},{hd:'NB',a:[29,-40],b:[29,40]},{hd:'SB',a:[-29,-40],b:[-29,40]}];
-const xph=x=>cfg.hd[x.hd];
+const XW=[{k:'X0',hd:'EBT',a:[-30,45],b:[30,45]},{k:'X1',hd:'WBT',a:[-30,-45],b:[30,-45]},{k:'X2',hd:'NB',a:[29,-40],b:[29,40]},{k:'X3',hd:'SB',a:[-29,-40],b:[-29,40]}];
+const XWL={X0:'Crosswalk south leg (2P)',X1:'Crosswalk north leg (6P)',X2:'Crosswalk east leg (3P)',X3:'Crosswalk west leg (4P)'};
+const chOn=n=>{const c=cfg.ch[n];return c&&c.src>0};
+// phase driving a set of vehicle heads, or 0 if the channel is off / not a vehicle phase / phase not enabled
+const hdP=h=>{const n=cfg.wire[h],c=cfg.ch[n];return c&&c.src>0&&c.ty=='V'&&c.src<=8&&en(c.src)?c.src:0};
+const xph=x=>{const n=cfg.wire[x.k],c=cfg.ch[n];return c&&c.src>0&&c.ty=='P'&&c.src<=8&&en(c.src)?c.src:0};
+const flashSet=()=>CH.some(n=>cfg.ch[n].fr||cfg.ch[n].fy);
+// flash display for a channel: 'R','Y' or 'O' (dark), with the Alt 1/2 Hz half-cycle
+function flashOut(n){const c=cfg.ch[n];if(!c)return 'O';const cab=!flashSet();
+  const col=cab?(c.ty=='V'||c.ty=='O'?'R':null):c.fr?'R':c.fy?'Y':null;if(!col)return 'O';
+  const on=(Math.floor(S.t*2)%2==0)!=(!cab&&c.alt);return on?col:'O'}
 
 // ---------- state ----------
 let S;
@@ -432,7 +480,7 @@ function stepCtrl(dt){
 
 // ---------- traffic ----------
 function laneRate(L){const k=L.id;if(k.endsWith('L'))return VOL.left;if(k.startsWith('EB')||k.startsWith('WB'))return VOL.main/3;return VOL.side/2}
-function sigFor(L){if(S.mode=='flash')return cfg.su.fc[L.hd]=='Y'?'G':'R';if(S.mode=='allred')return 'R';const p=cfg.hd[L.hd];return p>=1&&p<=8&&en(p)?S.ph[p].st:'R'}
+function sigFor(L){const n=cfg.wire[L.hd],c=cfg.ch[n];if(S.mode=='flash'){const cab=!flashSet();return !cab&&c&&c.fy?'G':'R'}if(S.mode=='allred')return 'R';const p=hdP(L.hd);return p?S.ph[p].st:'R'}
 function spawn(L){
   const first=L.cars[L.cars.length-1];const s0=L.sStart;
   if(first&&first.s-first.len<s0+8)return false;
@@ -495,7 +543,7 @@ function head(x,y,st,arrow,p){
   const col=st=='G'?'#22c55e':st=='Y'?'#facc15':st=='O'?'#3a3a3a':'#ef4444';cx.fillStyle=col;
   if(arrow){cx.save();cx.translate(X(x),Y(y));cx.font=`700 ${Math.max(9,r*1.9)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('←',0,0);cx.restore()}
   else{cx.beginPath();cx.arc(X(x),Y(y),r*.85,0,7);cx.fill()}
-  cx.fillStyle='#fff';cx.font=`700 ${Math.max(9,r*1.1)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Ø'+p,X(x),Y(y)+r*2.1);
+  cx.fillStyle='#fff';cx.font=`700 ${Math.max(9,r*1.1)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p?'Ø'+p:'dark',X(x),Y(y)+r*2.1);
 }
 function draw(){
   const w=cv.width,h=cv.height;cx.setTransform(dpr,0,0,dpr,0,0);
@@ -528,10 +576,11 @@ function draw(){
   Object.values(LANES).forEach(L=>L.cars.forEach(c=>{const [p,a]=pos(L,c.s-c.len/2);cx.save();cx.translate(X(p[0]),Y(p[1]));cx.rotate(a);
     cx.fillStyle=CARC[c.hue];cx.beginPath();cx.roundRect(-c.len/2*sc,-3.2*sc,c.len*sc,6.4*sc,1.8*sc);cx.fill();
     cx.fillStyle='rgba(20,30,40,.55)';cx.fillRect((c.len/2-6)*sc,-2.4*sc,2.6*sc,4.8*sc);cx.restore()}));
-  const hs=h=>{if(S.mode=='flash')return Math.floor(S.t*2)%2?'O':(cfg.su.fc[h]=='Y'?'Y':'R');if(S.mode=='allred')return 'R';const p=cfg.hd[h];if(!(p>=1&&p<=8)||!en(p))return 'R';const s=S.ph[p].st;return s=='C'?'R':s};
-  head(-37,22,hs('EBT'),false,cfg.hd.EBT);head(-37,5,hs('EBL'),true,cfg.hd.EBL);head(37,-22,hs('WBT'),false,cfg.hd.WBT);head(37,-5,hs('WBL'),true,cfg.hd.WBL);head(12,53,hs('NB'),false,cfg.hd.NB);head(-12,-53,hs('SB'),false,cfg.hd.SB);
+  const hs=h=>{const n=cfg.wire[h];if(S.mode=='flash')return flashOut(n);if(S.mode=='allred')return chOn(n)?'R':'O';const p=hdP(h);if(!p)return 'O';const s=S.ph[p].st;return s=='C'?'R':s};
+  head(-37,22,hs('EBT'),false,hdP('EBT'));head(-37,5,hs('EBL'),true,hdP('EBL'));head(37,-22,hs('WBT'),false,hdP('WBT'));head(37,-5,hs('WBL'),true,hdP('WBL'));head(12,53,hs('NB'),false,hdP('NB'));head(-12,-53,hs('SB'),false,hdP('SB'));
   XW.forEach((x,i)=>{const p=xph(x),P=p>=1&&p<=8?S.ph[p]:null;const t=P&&P.st=='G'?P.ped:'-';
-    const col=S.mode=='flash'?'#2a2a2a':t=='W'?'#f5f5f5':t=='F'?(Math.floor(S.t*2)%2?'#ff8c42':'#3a2a1a'):'#ff8c42';
+    const xc=cfg.ch[cfg.wire[x.k]],fo=S.mode=='flash'&&xc&&(xc.fr||xc.fy)?flashOut(cfg.wire[x.k]):'O';
+    const col=S.mode=='flash'?(fo=='O'?'#2a2a2a':'#ff8c42'):!p?(S.mode=='allred'&&xc&&xc.src>0?'#ff8c42':'#2a2a2a'):t=='W'?'#f5f5f5':t=='F'?(Math.floor(S.t*2)%2?'#ff8c42':'#3a2a1a'):'#ff8c42';
     [x.a,x.b].forEach(e=>{cx.fillStyle='#111';cx.fillRect(X(e[0])-5,Y(e[1])-5,10,10);cx.fillStyle=col;cx.fillRect(X(e[0])-3.5,Y(e[1])-3.5,7,7)});
     [0,1].forEach(sd=>{const k=S.wait[i].filter(w=>w.side==sd).length;const e=sd?x.b:x.a;for(let j=0;j<k;j++){cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(X(e[0])+(j%4)*4-6,Y(e[1])+9+Math.floor(j/4)*4,2.2,0,7);cx.fill()}});
   });
@@ -580,6 +629,14 @@ const stb=document.querySelector('#st tbody'),nowEl=document.getElementById('now
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function fmt(v){return v==null?'':v.toFixed(1)}
 function status(){
+  if(tab=='t14')CH.forEach(n=>{const el=document.getElementById('chout-'+n);if(!el)return;const c=cfg.ch[n];let t='',bg='';
+    if(S.mode=='flash'){const f=flashOut(n);t=f=='O'?'':'F'+f;bg=f=='R'?'#ef4444':f=='Y'?'#facc15':''}
+    else if(!(c.src>0)){t='off'}
+    else if(S.mode=='allred'){t='R';bg='#ef4444'}
+    else if(c.ty=='V'&&en(c.src)){const st=S.ph[c.src].st;t=st=='C'?'R':st;bg=st=='G'?'#22c55e':st=='Y'?'#facc15':'#ef4444'}
+    else if(c.ty=='P'&&en(c.src)){const P=S.ph[c.src],pd=P.st=='G'?P.ped:'-';t=pd=='W'?'Walk':pd=='F'?'FDW':'DW';bg=pd=='W'?'#f5f5f5':'#ff8c42'}
+    else t='dark';
+    el.textContent=t;el.style.background=bg;el.style.color=bg?'#111':''});
   const g=PH.filter(p=>S.ph[p].st=='G');
   const G=ST.groups[S.grp];
   if(S.mode!='run'){nowEl.textContent=(S.mode=='flash'?'Startup flash':'Startup all red')+' · '+Math.max(0,S.modeT).toFixed(1)+' s left (sheet 1.3)'}else nowEl.textContent=(g.length?g.map(p=>'Ø'+p).join(' + ')+' green':'All red / clearing')+(G?' · barrier group '+G.map(p=>'Ø'+p).join(' '):'');
@@ -594,15 +651,15 @@ function status(){
   document.getElementById('clock').textContent=S.t.toFixed(1)+' s';
   document.getElementById('log').innerHTML=S.log.slice(0,40).map(l=>`<li>${esc(l)}</li>`).join('');
   document.querySelector('#dl tbody').innerHTML=MOVES.map(([m,hd,ls])=>{const s=S.stats[m],wq=ls.reduce((a,l)=>a+LANES[l].cars.filter(c=>c.s<LANES[l].stopS&&c.v<3).length+LANES[l].pend,0);
-    return `<tr><td>Ø${cfg.hd[hd]} ${m}</td><td class="n mono">${s.n}</td><td class="n mono">${s.n?(s.d/s.n).toFixed(1)+' s':'–'}</td><td class="n mono">${wq}</td></tr>`}).join('');
-  const pbh=XW.map((x,i)=>`<button data-i="${i}">Push ${xph(x)}P</button>`).join('');const pbe=document.getElementById('pb');if(pbe.dataset.h!==pbh){pbe.innerHTML=pbh;pbe.dataset.h=pbh}
+    return `<tr><td>${hdP(hd)?'Ø'+hdP(hd):'dark'} ${m}</td><td class="n mono">${s.n}</td><td class="n mono">${s.n?(s.d/s.n).toFixed(1)+' s':'–'}</td><td class="n mono">${wq}</td></tr>`}).join('');
+  const pbh=XW.map((x,i)=>`<button data-i="${i}"${xph(x)?'':' disabled title="no ped channel on 1.4"'}>Push ${xph(x)?xph(x)+'P':XWL[x.k].match(/\((.*)\)/)[1]+' (dark)'}</button>`).join('');const pbe=document.getElementById('pb');if(pbe.dataset.h!==pbh){pbe.innerHTML=pbh;pbe.dataset.h=pbh}
 }
 
 // ---------- sheets ----------
 let tab='t21';
 const sheetEl=document.getElementById('sheet'),shint=document.getElementById('shint'),checksEl=document.getElementById('checks');
-const TABS=[['t13','1.3 Startup'],['t21','2.1 Phase Timing'],['t22','2.2 Phase Options'],['t24','2.3 / 2.4 Rings'],['t25','2.5 Concurrency'],['t41','4.1 Vehicle Detectors']];
-const HINT={t13:'Takes effect at the next power-up: press Power cycle. Startup phases must be compatible (one per ring, concurrent on 2.5). . = red, no timers · W = green with Walk · G = green without Walk · Y = yellow · R = red clearance. Startup calls last one cycle. Flash colours come from sheet 1.4 (the Caltrans default flashes every vehicle channel red).',t21:'Seconds. "/10" rows are tenths on the real controller (3.6 s is stored as 36); type seconds here. Changes take effect on the next interval.',
+const TABS=[['t13','1.3 Startup'],['t14','1.4 Channels'],['t21','2.1 Phase Timing'],['t22','2.2 Phase Options'],['t24','2.3 / 2.4 Rings'],['t25','2.5 Concurrency'],['t41','4.1 Vehicle Detectors']];
+const HINT={t14:'Each column is a controller output channel, which drives one load switch (LS) in the 332 output file. Type: V vehicle, P ped, O overlap, E ped overlap. Source: the phase (or overlap letter) that drives it; . or 0 = disabled. Flash Red / Flash Yel set the startup and automatic flash; channels with neither are dark; Alt ½ Hz flashes on the other half-second. Field wiring comes from the plan\'s conductor schedule. Changes show on the intersection right away.',t13:'Takes effect at the next power-up: press Power cycle. Startup phases must be compatible (one per ring, concurrent on 2.5). . = red, no timers · W = green with Walk · G = green without Walk · Y = yellow · R = red clearance. Startup calls last one cycle. Flash colours come from the 1.4 tab.',t21:'Seconds. "/10" rows are tenths on the real controller (3.6 s is stored as 36); type seconds here. Changes take effect on the next interval.',
   t22:'Click a cell to mark an X.',
   t24:'2.4: mark Enable, then exactly one ring per enabled phase. 2.3: the order each ring serves its phases. Signal heads: which phase drives each set of heads (the channel idea from sheet 1.4). Changing any of these restarts the controller, like loading a new database.',
   t25:'Row = phase; mark the phases in other rings it may run with. Must be mutual (mirror across the diagonal). Grey cells are same-ring pairs, which can never be concurrent. Amber cells have no matching X in the mirror cell. Changes restart the controller.',
@@ -616,7 +673,7 @@ function structureLine(){
   return `<div class="scroll"><table class="rb"><tr><th></th>${ST.groups.map((G,i)=>`<th>Barrier group ${i+1}</th>`).join('')}</tr>${rings.map(r=>`<tr><th>Ring ${r+1}</th>${cells(r)}</tr>`).join('')}</table></div>`;
 }
 function renderChecks(){
-  if(tab!='t24'&&tab!='t25'&&tab!='t13'){checksEl.innerHTML='';return}
+  if(tab!='t24'&&tab!='t25'&&tab!='t13'&&tab!='t14'){checksEl.innerHTML='';return}
   const it=ST.issues.map(m=>`<li class="bad">${esc(m)}</li>`).join('')+ST.info.map(m=>`<li>${esc(m)}</li>`).join('');
   checksEl.innerHTML=`<div class="chk"><b>Resulting ring-and-barrier structure</b>${structureLine()}<ul>${it||'<li class="ok">No problems found.</li>'}</ul></div>`;
 }
@@ -624,6 +681,21 @@ function renderSheet(){
   document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k==tab}" class="${k==tab?'on':''}" data-t="${k}">${l}</button>`).join('');
   const phHead=lab=>'<tr><th class="rl">'+lab+'</th>'+PH.map(p=>`<th>Ø${p}</th>`).join('')+'</tr>';
   let h='';
+  if(tab=='t14'){const C=cfg.ch,W=cfg.wire;
+    const wl=n=>[...HEADS.filter(([h])=>W[h]==n).map(([h])=>h.replace('EBL','EB L').replace('EBT','EB T').replace('WBL','WB L').replace('WBT','WB T')),...XW.filter(x=>W[x.k]==n).map(x=>XWL[x.k].match(/\((.*)\)/)[1]+' peds')].join('<br>')||'<span class="why">–</span>';
+    const srcv=c=>c.src>0?(c.ty=='O'||c.ty=='E'?'ABCDEFGHIJKLMNOP'[c.src-1]:c.src):'.';
+    h='<h3 class="sh">1.4 Channel Setup</h3><div style="overflow-x:auto"><table class="sheet ch14"><tr><th class="rl">Channel</th>'+CH.map(n=>`<th>${n}</th>`).join('')+'</tr>'+
+      `<tr><th class="rl why">Load switch</th>${CH.map(n=>`<td class="why" style="font-size:12px">${LS_LABEL[n]}</td>`).join('')}</tr>`+
+      `<tr><th class="rl why">Wired heads (plan)</th>${CH.map(n=>`<td style="font-size:11px;line-height:1.2;padding:3px 1px">${wl(n)}</td>`).join('')}</tr>`+
+      `<tr><th class="rl">Type</th>${CH.map(n=>`<td><select id="ch-ty-${n}" data-s="ch" data-k="ty" data-p="${n}" aria-label="Channel ${n} type">${['V','P','O','E'].map(t=>`<option${C[n].ty==t?' selected':''}>${t}</option>`).join('')}</select></td>`).join('')}</tr>`+
+      `<tr><th class="rl">Source</th>${CH.map(n=>`<td class="${C[n].src>0?'':'off'}"><input type="text" id="ch-src-${n}" data-s="ch" data-k="src" data-p="${n}" value="${srcv(C[n])}" aria-label="Channel ${n} source" style="width:40px"></td>`).join('')}</tr>`+
+      [['alt','Alt ½ Hz'],['fr','Flash Red'],['fy','Flash Yel']].map(([k,l])=>`<tr><th class="rl">${l}</th>${CH.map(n=>box('ch',k,n,C[n][k],`${l} channel ${n}`)).join('')}</tr>`).join('')+
+      `<tr><th class="rl why">Output now</th>${CH.map(n=>`<td id="chout-${n}" class="chout"></td>`).join('')}</tr></table></div>`+
+      '<p class="why" style="margin:6px 0 12px">V = vehicle, P = ped, O = overlap, E = ped overlap. Pre-printed sheet: Caltrans default I/O (manual p. 77). Load switches 13–16 only exist if the cabinet has extra switch packs.</p>'+
+      '<div class="grid2" style="align-items:start"><div><h3 class="sh">Field wiring (from the plan)</h3><table class="sheet">'+
+      [...HEADS.map(([k,l])=>[k,l]),...XW.map(x=>[x.k,XWL[x.k]])].map(([k,l])=>`<tr><th class="rl">${l}</th>${num('wire',k,0,W[k],l+' load switch',52)}<td class="why" style="font-size:13px;padding:0 8px;text-align:left">${(()=>{const c=C[W[k]];return !c?'no such switch':!(c.src>0)?'channel off → dark':c.ty+' '+srcv(c)})()}</td></tr>`).join('')+'</table></div>'+
+      '<div><h3 class="sh">Reset 1.4</h3><div class="bar" style="flex-wrap:wrap;gap:6px"><button data-act="ch-site">This intersection</button><button data-act="ch-cal">Caltrans default</button><button data-act="power">Power cycle (see flash)</button></div><p class="why">The plan wires the NB heads to load switches 11/12 (the Ø8 positions), the same way the NB loops sit in the Ø8 detector slots. So channels 11 and 12 get source 3, and channels 4 and 10 (Ø3 and Ø7 positions) are disabled.</p></div></div>';
+  }
   if(tab=='t13'){const su=cfg.su;
     h='<h3 class="sh">1.3 Startup</h3><table class="sheet">'+phHead('Phase #')+
       `<tr><th class="rl">Startup Phases</th>${PH.map(p=>`<td class="${en(p)?'':'off'}"><select id="su-st-${p}" data-s="su" data-k="st" data-p="${p}" aria-label="Startup state phase ${p}">${['.','W','G','Y','R'].map(c=>`<option${su.st[p]==c?' selected':''}>${c}</option>`).join('')}</select></td>`).join('')}</tr>`+
@@ -631,7 +703,7 @@ function renderSheet(){
       '<div class="grid2" style="margin-top:12px;align-items:start"><div><h3 class="sh">Startup times</h3><table class="sheet">'+
       `<tr><th class="rl">Startup Flash (0–255 s)</th>${num('suv','flash',0,su.flash,'Startup flash seconds',60)}</tr><tr><th class="rl">Startup All Red (0–255 s)</th>${num('suv','allred',0,su.allred,'Startup all red seconds',60)}</tr></table>`+
       '<div class="bar"><button data-act="power">Power cycle now</button></div></div>'+
-      '<div><h3 class="sh">Flash colour (1.4 Flash Red / Flash Yel)</h3><table class="sheet">'+HEADS.map(([k,l])=>`<tr><th class="rl">${l}</th><td><select id="fc-${k}" data-s="fc" data-k="${k}" data-p="0" aria-label="${l} flash colour"><option value="R"${su.fc[k]=='R'?' selected':''}>Red</option><option value="Y"${su.fc[k]=='Y'?' selected':''}>Yellow</option></select></td></tr>`).join('')+'</table></div></div>';
+      '<div><h3 class="sh">Flash colours</h3><p class="why" style="margin:4px 0">What each head shows during startup flash is set on sheet 1.4 (Flash Red, Flash Yel, Alt ½ Hz). Channels with neither are dark.</p></div></div>';
   }
   if(tab=='t21')h='<table class="sheet">'+phHead('Phase')+T21.map(([k,l])=>`<tr><th class="rl">${l}</th>`+PH.map(p=>`<td class="${en(p)?'':'off'}"><input type="text" inputmode="decimal" id="t21-${k}-${p}" data-s="t21" data-k="${k}" data-p="${p}" value="${cfg.t[p][k]}" aria-label="${l} phase ${p}"></td>`).join('')+'</tr>').join('')+'</table>';
   if(tab=='t22')h='<table class="sheet">'+phHead('Phase')+T22.map(([k,l])=>`<tr><th class="rl">${l}</th>`+PH.map(p=>box('t22',k,p,cfg.o[p][k],`${l} phase ${p}`,en(p)?'':' class="off"')).join('')+'</tr>').join('')+'</table>';
@@ -639,7 +711,7 @@ function renderSheet(){
     h='<h3 class="sh">2.4 Phase Enable and Rings</h3><table class="sheet">'+phHead('Phase #')+`<tr><th class="rl">Enable</th>${PH.map(p=>box('en','en',p,cfg.o[p].en,'Enable phase '+p)).join('')}</tr>`+
       [0,1,2,3].map(r=>`<tr><th class="rl">Ring ${r+1}</th>${PH.map(p=>box('rg',r,p,cfg.rg[r][p],`Ring ${r+1} phase ${p}`,cfg.o[p].en?'':' class="off"')).join('')}</tr>`).join('')+'</table>'+
       '<div class="grid2" style="margin-top:12px;align-items:start"><div><h3 class="sh">2.3 Phase Sequence (Set 1)</h3><table class="sheet">'+[0,1,2,3].map(r=>`<tr><th class="rl">Ring ${r+1}</th><td><input type="text" id="seq-${r}" data-s="seq" data-k="${r}" data-p="0" value="${esc(cfg.seq[r])}" aria-label="Ring ${r+1} sequence" style="width:150px;text-align:left;padding-left:8px"></td></tr>`).join('')+'</table></div>'+
-      '<div><h3 class="sh">Signal heads → phase (channel source, 1.4)</h3><table class="sheet">'+HEADS.map(([k,l])=>`<tr><th class="rl">${l}</th>${num('hd',k,0,cfg.hd[k],l+' phase',52)}</tr>`).join('')+'</table></div></div>';
+      '<div><h3 class="sh">Signal heads</h3><p class="why" style="margin:4px 0">Which phase lights which heads is set on the 1.4 Channel Setup tab: each set of heads is wired to a load switch, and 1.4 says which phase drives it.</p></div></div>';
   }
   if(tab=='t25'){
     h='<h3 class="sh">2.5 Phase Concurrency</h3><table class="sheet cc">'+phHead('Phase #')+PH.map(p=>`<tr><th class="rl">Phase ${p}</th>`+PH.map(q=>{
@@ -652,7 +724,7 @@ function renderSheet(){
 }
 function structural(){rebuild();restart();log('Database changed: controller restarted');renderKeep()}
 function renderKeep(){const a=document.activeElement?.id,ss=a&&document.getElementById(a)?.selectionStart;renderSheet();const el=a&&document.getElementById(a);if(el){el.focus();if(ss!=null&&el.setSelectionRange)try{el.setSelectionRange(ss,ss)}catch(e){}}}
-sheetEl.addEventListener('change',e=>{const i=e.target,s=i.dataset.s;if(s=='seq'||s=='hd')structural()});
+sheetEl.addEventListener('change',e=>{const i=e.target,s=i.dataset.s;if(s=='seq')structural()});
 sheetEl.addEventListener('input',e=>{const i=e.target,s=i.dataset.s,k=i.dataset.k,p=+i.dataset.p;if(!s)return;
   const val=()=>{const v=parseFloat(i.value);return isFinite(v)?Math.max(0,v):0};
   if(s=='t21')cfg.t[p][k]=val();
@@ -662,19 +734,25 @@ sheetEl.addEventListener('input',e=>{const i=e.target,s=i.dataset.s,k=i.dataset.
   else if(s=='rg'){cfg.rg[+k][p]=i.checked;structural()}
   else if(s=='cc'){cfg.cc[+k][p]=i.checked;structural()}
   else if(s=='seq'){cfg.seq[+k]=i.value}
-  else if(s=='hd'){cfg.hd[k]=Math.min(8,Math.round(val()))}
   else if(s=='su'){if(k=='st')cfg.su.st[p]=i.value;else cfg.su[k][p]=i.checked;rebuild();renderChecks()}
   else if(s=='suv'){cfg.su[k]=Math.min(255,val())}
-  else if(s=='fc'){cfg.su.fc[k]=i.value}
+  else if(s=='ch'){const c=cfg.ch[p];
+    if(k=='ty')c.ty=i.value;
+    else if(k=='src'){const v=i.value.trim().toUpperCase();c.src=v==''||v=='.'||v=='0'?0:/^[A-P]$/.test(v)?v.charCodeAt(0)-64:Math.max(0,Math.min(16,Math.round(+v)||0))}
+    else{c[k]=i.checked;if(k=='fr'&&i.checked)c.fy=false;if(k=='fy'&&i.checked)c.fr=false;if(k=='fr'||k=='fy'){const o=document.getElementById('ch-'+(k=='fr'?'fy':'fr')+'-'+p);if(o)o.checked=false}}
+    rebuild();renderChecks();status()}
+  else if(s=='wire'){cfg.wire[k]=Math.max(1,Math.min(16,Math.round(val())||1));rebuild();renderChecks();status()}
 });
-sheetEl.addEventListener('click',e=>{const b=e.target.closest('[data-act=power]');if(b)restart()});
+sheetEl.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a=='power')restart();else if(a=='ch-site'||a=='ch-cal'){cfg.ch=chanDefault(a=='ch-site'?'site':'caltrans');cfg.wire={...WIRE0};rebuild();renderSheet();status()}});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderSheet()});
 const YN=b=>b?'X':'';
 function toTSV(){
-  if(tab=='t13'){const su=cfg.su;return ['Phase #\t'+PH.join('\t'),'Startup Phases\t'+PH.map(p=>su.st[p]).join('\t'),'Next Phase\t'+PH.map(p=>YN(su.next[p])).join('\t'),'Startup Veh Call\t'+PH.map(p=>su.vc[p]?'On':'').join('\t'),'Startup Ped Call\t'+PH.map(p=>su.pc[p]?'On':'').join('\t'),'','Startup Flash\t'+su.flash,'Startup All Red\t'+su.allred,'',...HEADS.map(([k,l])=>`Flash colour ${l}\t${su.fc[k]}`)].join('\n')}
+  if(tab=='t14'){const C=cfg.ch,sv=c=>c.src>0?(c.ty=='O'||c.ty=='E'?'ABCDEFGHIJKLMNOP'[c.src-1]:c.src):'.';
+    return ['Channel\t'+CH.join('\t'),'Type\t'+CH.map(n=>C[n].ty).join('\t'),'Source\t'+CH.map(n=>sv(C[n])).join('\t'),'Alt 1/2 Hz\t'+CH.map(n=>YN(C[n].alt)).join('\t'),'Flash Red\t'+CH.map(n=>YN(C[n].fr)).join('\t'),'Flash Yel\t'+CH.map(n=>YN(C[n].fy)).join('\t'),'',...[...HEADS,...XW.map(x=>[x.k,XWL[x.k]])].map(([k,l])=>`Wired: ${l}\t${cfg.wire[k]}`)].join('\n')}
+  if(tab=='t13'){const su=cfg.su;return ['Phase #\t'+PH.join('\t'),'Startup Phases\t'+PH.map(p=>su.st[p]).join('\t'),'Next Phase\t'+PH.map(p=>YN(su.next[p])).join('\t'),'Startup Veh Call\t'+PH.map(p=>su.vc[p]?'On':'').join('\t'),'Startup Ped Call\t'+PH.map(p=>su.pc[p]?'On':'').join('\t'),'','Startup Flash\t'+su.flash,'Startup All Red\t'+su.allred].join('\n')}
   if(tab=='t21')return ['Phase\t'+PH.join('\t'),...T21.map(([k,l])=>l+'\t'+PH.map(p=>cfg.t[p][k]).join('\t'))].join('\n');
   if(tab=='t22')return ['Phase\t'+PH.join('\t'),...T22.map(([k,l])=>l+'\t'+PH.map(p=>YN(cfg.o[p][k])).join('\t'))].join('\n');
-  if(tab=='t24')return ['Phase #\t'+PH.join('\t'),'Enable\t'+PH.map(p=>YN(cfg.o[p].en)).join('\t'),...[0,1,2,3].map(r=>`Ring ${r+1}\t`+PH.map(p=>YN(cfg.rg[r][p])).join('\t')),'',...[0,1,2,3].map(r=>`Sequence ring ${r+1}\t${cfg.seq[r]}`),'',...HEADS.map(([k,l])=>`${l}\t${cfg.hd[k]}`)].join('\n');
+  if(tab=='t24')return ['Phase #\t'+PH.join('\t'),'Enable\t'+PH.map(p=>YN(cfg.o[p].en)).join('\t'),...[0,1,2,3].map(r=>`Ring ${r+1}\t`+PH.map(p=>YN(cfg.rg[r][p])).join('\t')),'',...[0,1,2,3].map(r=>`Sequence ring ${r+1}\t${cfg.seq[r]}`)].join('\n');
   if(tab=='t25')return ['Phase #\t'+PH.join('\t'),...PH.map(p=>`Phase ${p}\t`+PH.map(q=>YN(cfg.cc[p][q])).join('\t'))].join('\n');
   return ['Det\t'+DETS.map(x=>x.n).join('\t'),...T41.map(([k,l,ty])=>l+'\t'+DETS.map(x=>ty=='b'?(cfg.d[x.n][k]?'Y':'N'):cfg.d[x.n][k]).join('\t'))].join('\n');
 }
@@ -684,20 +762,27 @@ document.getElementById('apply').addEventListener('click',()=>{
   const m=document.getElementById('pastemsg');const rows=document.getElementById('paste').value.split(/\r?\n/).map(r=>r.split('\t')).filter(r=>r[0]&&r[0].trim());let n=0,str=false;
   const lab=r=>r[0].trim().toLowerCase(),cell=(r,i)=>(r[i+1]??'').trim();
   rows.forEach(r=>{const L=lab(r);
-    if(tab=='t13'){const su=cfg.su;
+    if(tab=='t14'){const C=cfg.ch;
+      if(L=='type'){CH.forEach((c,i)=>{const v=cell(r,i).toUpperCase();if(['V','P','O','E'].includes(v))C[c].ty=v});n++}
+      else if(L=='source'){CH.forEach((c,i)=>{const v=cell(r,i).toUpperCase();C[c].src=v==''||v=='.'||v=='0'?0:/^[A-P]$/.test(v)?v.charCodeAt(0)-64:Math.max(0,Math.min(16,Math.round(+v)||0))});n++}
+      else if(L=='alt 1/2 hz'||L=='alt ½ hz'){CH.forEach((c,i)=>C[c].alt=yes(cell(r,i)));n++}
+      else if(L=='flash red'){CH.forEach((c,i)=>{C[c].fr=yes(cell(r,i));if(C[c].fr)C[c].fy=false});n++}
+      else if(L=='flash yel'){CH.forEach((c,i)=>{C[c].fy=yes(cell(r,i));if(C[c].fy)C[c].fr=false});n++}
+      else{const w=[...HEADS,...XW.map(x=>[x.k,XWL[x.k]])].find(([k,l])=>('wired: '+l).toLowerCase()==L);if(w){cfg.wire[w[0]]=Math.max(1,Math.min(16,Math.round(+cell(r,0))||1));n++}}
+      rebuild()}
+    else if(tab=='t13'){const su=cfg.su;
       if(L=='startup phases'){PH.forEach((p,i)=>{const c=cell(r,i).toUpperCase();su.st[p]=['W','G','Y','R'].includes(c)?c:'.'});n++}
       else if(L=='next phase'){PH.forEach((p,i)=>su.next[p]=yes(cell(r,i)));n++}
       else if(L=='startup veh call'){PH.forEach((p,i)=>su.vc[p]=yes(cell(r,i)));n++}
       else if(L=='startup ped call'){PH.forEach((p,i)=>su.pc[p]=yes(cell(r,i)));n++}
       else if(L=='startup flash'||L=='startup all red'){const v=parseFloat(cell(r,0));su[L=='startup flash'?'flash':'allred']=isFinite(v)?Math.min(255,Math.max(0,v)):0;n++}
-      else{const hd=HEADS.find(([k,l])=>('flash colour '+l).toLowerCase()==L);if(hd){su.fc[hd[0]]=/^y/i.test(cell(r,0))?'Y':'R';n++}}
       rebuild()}
     else if(tab=='t21'){const d=T21.find(([k,l])=>l.toLowerCase()==L);if(!d)return;PH.forEach((p,i)=>{const v=parseFloat(cell(r,i));cfg.t[p][d[0]]=isFinite(v)?Math.max(0,v):0});n++}
     else if(tab=='t22'){const d=T22.find(([k,l])=>l.toLowerCase()==L);if(!d)return;PH.forEach((p,i)=>cfg.o[p][d[0]]=yes(cell(r,i)));n++}
     else if(tab=='t24'){let mm;if(L=='enable'){PH.forEach((p,i)=>cfg.o[p].en=yes(cell(r,i)));n++;str=true}
       else if(mm=L.match(/^ring ([1-4])$/)){PH.forEach((p,i)=>cfg.rg[+mm[1]-1][p]=yes(cell(r,i)));n++;str=true}
       else if(mm=L.match(/^sequence ring ([1-4])$/)){cfg.seq[+mm[1]-1]=cell(r,0);n++;str=true}
-      else{const hd=HEADS.find(([k,l])=>l.toLowerCase()==L);if(hd){cfg.hd[hd[0]]=Math.min(8,Math.round(parseFloat(cell(r,0))||0));n++;str=true}}}
+}
     else if(tab=='t25'){const mm=L.match(/^phase ([1-8])$/);if(!mm)return;PH.forEach((q,i)=>cfg.cc[+mm[1]][q]=yes(cell(r,i)));n++;str=true}
     else{const d=T41.find(([k,l])=>l.toLowerCase()==L);if(!d)return;DETS.forEach((x,i)=>{const raw=cell(r,i);if(d[2]=='b')cfg.d[x.n][d[0]]=yes(raw);else{const v=parseFloat(raw);cfg.d[x.n][d[0]]=isFinite(v)?Math.max(0,v):0}});n++;str=true}});
   m.textContent=n?`Applied ${n} row${n>1?'s':''}.`:'No matching row names found. Use the layout the Copy button produces.';
@@ -710,7 +795,7 @@ presetEl.addEventListener('change',()=>applyPreset(+presetEl.value));
 const VS=[['main','Long Beach Blvd through, veh/h per direction',0,1800,50],['left','Left turns, veh/h each',0,300,10],['side','Indianapolis, veh/h per direction',0,700,10],['ped','Pedestrians, per hour per crosswalk',0,60,1]];
 document.getElementById('vols').innerHTML=VS.map(([k,l,a,b,s])=>`<label for="v-${k}">${l}</label><span class="mono" id="vo-${k}" style="text-align:right">${VOL[k]}</span><input type="range" id="v-${k}" min="${a}" max="${b}" step="${s}" value="${VOL[k]}" style="grid-column:1/-1">`).join('');
 VS.forEach(([k])=>document.getElementById('v-'+k).addEventListener('input',e=>{VOL[k]=+e.target.value;document.getElementById('vo-'+k).textContent=VOL[k];S.nextCar={};S.nextPed={}}));
-document.getElementById('pb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;pushPed(i);log('Ped button '+xph(XW[i])+'P pushed')}});
+document.getElementById('pb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;pushPed(i);log('Ped button '+(xph(XW[i])||'?')+'P pushed')}});
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/sc-WX,y=(e.clientY-r.top)/sc-WY;let best=null,bd=1e9;
   Object.values(LANES).forEach(L=>{const hz=L.D[1]==0,c=hz?L.P0[1]:L.P0[0],v=hz?y:x,along=hz?(x-L.P0[0])*L.D[0]:(y-L.P0[1])*L.D[1];if(along<L.sStart-5||along>L.stopS)return;const d=Math.abs(v-c);if(d<bd){bd=d;best=L}});
   if(best&&bd<7){best.pend++;log('Car added to '+best.id)}});

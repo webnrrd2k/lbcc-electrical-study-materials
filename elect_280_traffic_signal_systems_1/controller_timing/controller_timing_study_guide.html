@@ -46,7 +46,7 @@ svg{max-width:100%;height:auto;display:block}
 svg text{font-family:Figtree,"Noto Sans",sans-serif;fill:currentColor}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .g{color:var(--grn);font-weight:700}.y{color:#b07d00;font-weight:700}.r{color:var(--red);font-weight:700}
-ol.q li{margin:4px 0 17px}
+ol.q li{margin:3px 0 11px}
 .ans{font-size:13px;color:var(--mute)}
 code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
 @media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}.notes{display:none}.two{grid-template-columns:minmax(0,1fr)}header{grid-template-columns:minmax(0,1fr)}.meta{text-align:left}.lamps{justify-content:flex-start}}
@@ -83,7 +83,7 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
   </div>
 </header>
 
-<nav class="toc"><a href="#big">1 Big picture</a><a href="#phase">2 A phase's life</a><a href="#loop">3 A car on a loop</a><a href="#t21">4 Sheet 2.1</a><a href="#gap">5 Gap reduction</a><a href="#t41">6 Sheet 4.1</a><a href="#t22">7 Sheet 2.2</a><a href="#ring">8 Ring &amp; barrier</a><a href="#t24">9 Sheets 2.3–2.5</a><a href="#t13">10 Sheet 1.3</a><a href="#check">11 Self-check</a></nav>
+<nav class="toc"><a href="#big">1 Big picture</a><a href="#phase">2 A phase's life</a><a href="#loop">3 A car on a loop</a><a href="#t21">4 Sheet 2.1</a><a href="#gap">5 Gap reduction</a><a href="#t41">6 Sheet 4.1</a><a href="#t22">7 Sheet 2.2</a><a href="#ring">8 Ring &amp; barrier</a><a href="#t24">9 Sheets 2.3–2.5</a><a href="#t13">10 Sheet 1.3</a><a href="#t14">11 Sheet 1.4</a><a href="#check">12 Self-check</a></nav>
 
 <!-- 1 -->
 <section id="big">
@@ -94,13 +94,14 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
   <p>Programming the controller means answering four questions. The timing sheets are those questions, one menu screen per sheet.</p>
   <div class="wrap"><table>
     <tr><th>Question</th><th>Sheets</th><th>Menu</th></tr>
-    <tr><td>Which phases exist, and which can run together?</td><td>1.4, 2.3, 2.4, 2.5</td><td>Unit › Startup › Channel · Phases › Sequence / Enable / Concurrency</td></tr>
+    <tr><td>Which phases exist, and which can run together?</td><td>2.3, 2.4, 2.5</td><td>Phases › Sequence / Enable / Concurrency</td></tr>
+    <tr><td>Which <b>heads</b> does each phase light, and what do they <b>flash</b>?</td><td><b>1.4 Channel Setup</b></td><td>Unit › Channel Setup</td></tr>
     <tr><td>How does it <b>start up</b> after a power failure?</td><td><b>1.3 Startup</b></td><td>Unit › Startup</td></tr>
     <tr><td><b>How long</b> is each part of each phase?</td><td><b>2.1 Phase Timing</b></td><td>Phases › Phase Timings</td></tr>
     <tr><td>How does each phase <b>behave</b>? (recalls, omits)</td><td><b>2.2 Phase Options</b></td><td>Phases › Phase Options</td></tr>
     <tr><td>What do the <b>detectors</b> tell it?</td><td><b>4.1 Vehicle Det</b>, 4.2 Ped Det</td><td>Detectors › Vehicle / Pedestrian</td></tr>
   </table></div>
-  <div class="key"><b>Fill order:</b> phases &amp; rings (2.4/2.5/2.3) → detectors (4.1) → timing (2.1) → options (2.2) → startup (1.3). Leave advanced rows at 0 unless given values.</div>
+  <div class="key"><b>Fill order:</b> phases &amp; rings (2.4/2.5/2.3) → detectors (4.1) → timing (2.1) → options (2.2) → channels (1.4) → startup (1.3). Leave advanced rows at 0 unless given values.</div>
   <div class="key"><b>"/10" in a row name</b> means the value is in tenths of a second. Pass/10 = 3.5 s may be entered as <code>35</code>.</div>
 </div>
 <div class="notes"><span>Notes</span></div>
@@ -507,9 +508,36 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
 </section>
 
 <!-- 11 -->
+<section id="t14" class="pb">
+<div>
+  <h2>11. Sheet 1.4: Channel Setup</h2>
+  <p class="path">Main Menu › Unit › Channel Setup · manual pp. 77–79 · one column per controller output channel</p>
+  <p style="font-size:15px"><b>Phase</b> (logic, sheets 2.x) → <b>Channel</b> (sheet 1.4) → <b>Load switch</b> (output file) → field terminals → <b>Heads</b></p>
+  <p>A phase lights nothing until a channel uses it as its source. In a Caltrans 332, channels 1–12 follow the 12 load switches in groups of three: <b>Ø1, Ø2, Ø2P</b> · Ø3, Ø4, Ø4P · Ø5, Ø6, Ø6P · Ø7, Ø8, Ø8P. Channels 13–16 default to Overlaps A–D.</p>
+  <div class="wrap"><table>
+    <tr><th>Row</th><th>Meaning</th></tr>
+    <tr><td><b>Type</b></td><td>V vehicle (R/Y/G) · P ped (DW/FDW/Walk) · O overlap · E ped overlap</td></tr>
+    <tr><td><b>Source</b></td><td>The phase (or overlap letter) that drives the channel. <b>NO</b> = disabled (shown as a period). Disable every channel that isn't used.</td></tr>
+    <tr><td>Alt ½ Hz</td><td>Flash on the other half of the flash cycle (wig-wag; splits the flasher load)</td></tr>
+    <tr><td><b>Flash Red / Flash Yel</b></td><td>What the channel shows in startup and automatic flash. Never both. Neither = dark, which is right for <b>ped channels</b>. If no channel is set, the cabinet does a hard (CVM) flash.</td></tr>
+  </table></div>
+  <p style="margin-top:10px"><b>This intersection</b> (assuming the plan wires NB to the Ø8 load switches, as the NB loops use the Ø8 detector slots; check the conductor schedule):</p>
+  <div class="wrap"><table class="mono" style="font-size:13px">
+    <tr><th>Ch</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13–16</th></tr>
+    <tr><td>Type</td><td>V</td><td>V</td><td>P</td><td>V</td><td>V</td><td>P</td><td>V</td><td>V</td><td>P</td><td>V</td><td><b>V</b></td><td><b>P</b></td><td>O</td></tr>
+    <tr><td>Source</td><td>1</td><td>2</td><td>2</td><td><b>.</b></td><td>4</td><td>4</td><td>5</td><td>6</td><td>6</td><td><b>.</b></td><td><b>3</b></td><td><b>3</b></td><td><b>.</b></td></tr>
+    <tr><td>Flash Red</td><td>X</td><td>X</td><td></td><td></td><td>X</td><td></td><td>X</td><td>X</td><td></td><td></td><td>X</td><td></td><td></td></tr>
+  </table></div>
+  <div class="key"><b>What changed from the pre-printed default:</b> Ø3 (NB) and 3P moved onto channels 11/12 (source 3); the unused Ø3, Ø7 and overlap positions disabled. If NB is wired to the Ø3 switch instead, keep channel 4 = V3 and use channel 12 = P3 for the 3P heads. Flash can be all red (shown) or yellow on 2 and 6: match the cabinet's flash program blocks.</div>
+  <p><b>Don't confuse:</b> 1.4 numbers the controller's outputs in load-switch order. The 210 monitor numbers its own channels differently (1–8 vehicle, 13–16 peds); the cabinet wiring connects the two, and the diode card must match the phases each output carries.</p>
+</div>
+<div class="notes"><span>Notes</span></div>
+</section>
+
+<!-- 12 -->
 <section id="check" class="pb">
 <div>
-  <h2>11. Self-check</h2>
+  <h2>12. Self-check</h2>
   <ol class="q">
     <li>A sheet row is called <b>Yel/10</b>. What do you enter for a 3.6 s yellow if the controller stores tenths?</li>
     <li>Pass/10 = 3.0 s, Min Grn already done. Cars hit the loop at t = 12.0 and t = 14.5, then no more. When does the phase gap out?</li>
@@ -524,8 +552,10 @@ code{font-family:"Source Code Pro",ui-monospace,monospace;font-size:.92em}
     <li>You want the EB left (Ø5) to <i>lag</i> instead of lead. Which sheet do you change, and how?</li>
     <li>Sheet 1.3 has G under Ø2 and Ø3. Why won't the controller accept it?</li>
     <li>Why turn on Startup Veh Call for every used phase?</li>
+    <li>Sheet 1.4 is left at the Caltrans default, and the NB heads are wired to load switch 11. What do NB drivers see, and why?</li>
+    <li>Why are the ped channels left blank in the Flash Red and Flash Yel rows?</li>
   </ol>
-  <p class="ans"><b>Answers:</b> 1) 36 · 2) t = 17.5 s · 3) Max only counts while a conflicting call exists · 4) 3; Call Phase routes any slot to any phase, and Ø8 isn't used here · 5) locking; the car leaves the loop before the stop line · 6) 3.0 s stepped (drops at 17.5 and 20), 2.8 s linear · 7) about 30 s (Walk + Ped Clr) · 8) rests in the last phase served · 9) Ø1 clears and Ø2 starts; ring 1 can move within its side of the barrier while ring 2 keeps Ø6 · 10) concurrency must be mutual; add 1 to row 5 · 11) 2.3: Ring 2 sequence 6-5 · 12) both are in Ring 1 and they conflict; startup phases must be compatible · 13) detector memory is lost at power-up, so a car already waiting on a non-locking loop could be skipped.</p>
+  <p class="ans"><b>Answers:</b> 1) 36 · 2) t = 17.5 s · 3) Max only counts while a conflicting call exists · 4) 3; Call Phase routes any slot to any phase, and Ø8 isn't used here · 5) locking; the car leaves the loop before the stop line · 6) 3.0 s stepped (drops at 17.5 and 20), 2.8 s linear · 7) about 30 s (Walk + Ped Clr) · 8) rests in the last phase served · 9) Ø1 clears and Ø2 starts; ring 1 can move within its side of the barrier while ring 2 keeps Ø6 · 10) concurrency must be mutual; add 1 to row 5 · 11) 2.3: Ring 2 sequence 6-5 · 12) both are in Ring 1 and they conflict; startup phases must be compatible · 13) detector memory is lost at power-up, so a car already waiting on a non-locking loop could be skipped · 14) dark heads: channel 11 is driven by Ø8, which isn't enabled; set its source to 3 · 15) ped heads should be dark during flash.</p>
 </div>
 <div class="notes"><span>Notes</span></div>
 </section>
