@@ -30,7 +30,7 @@ More classes will be added as they're covered.
 
 - **[Flashcard study page](https://webnrrd2k.github.io/lbcc-electrical-study-materials/flashcards/)** — every flashcard deck in one place (1,417 cards). Pick a class and deck, shuffle, flip, and mark the cards you know; your progress is saved in your browser. Works on a phone.
 
-- **[Signal Timing Simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html)** (ELECT 280) — fill in the controller timing sheets (2.1–2.5, 4.1) and watch a simulated intersection respond: loops, phase timers, gap out and max out, rings and barriers. Built on the course intersection, Long Beach Blvd & Indianapolis Ave.
+- **[Signal Timing Simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html)** (ELECT 280) — fill in the controller timing sheets (1.3, 2.1–2.5, 4.1) and watch a simulated intersection respond: loops, phase timers, gap out and max out, rings and barriers. Built on the course intersection, Long Beach Blvd & Indianapolis Ave.
 
 - **[RLC Circuit Dashboard](https://webnrrd2k.github.io/rlc-dashboard)** ([source](https://github.com/webnrrd2k/rlc-dashboard)) — adjust R, L, C, and frequency and see impedance, current, phase angle, and phasor diagrams update live. Runs in any browser, including on your phone.
 

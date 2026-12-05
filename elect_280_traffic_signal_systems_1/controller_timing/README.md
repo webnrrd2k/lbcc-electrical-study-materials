@@ -8,7 +8,7 @@ A study guide and an interactive simulator for the controller-programming part o
 
 ## Study guide
 
-**[Controller Timing Study Guide (PDF)](controller_timing_study_guide.pdf)**: 11 letter-size pages with a ruled notes column on every page, made to print and write on. Also as a [web page](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/controller_timing_study_guide.html).
+**[Controller Timing Study Guide (PDF)](controller_timing_study_guide.pdf)**: 13 letter-size pages with a ruled notes column on every page, made to print and write on. Also as a [web page](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/controller_timing_study_guide.html).
 
 1. **The big picture:** the four questions the timing sheets answer, and the order to fill them in
 2. **Flowchart: the life of one phase:** min green, passage (gap) timing, gap out vs. max out, rest in green, yellow and red clearance
@@ -18,7 +18,9 @@ A study guide and an interactive simulator for the controller-programming part o
 6. **Sheet 4.1 Vehicle Detectors:** decoding designations like 2I2L, and every loop on the plan matched to its detector number (including why the Ø3 loops in the "Ø8" slots get Call Phase 3)
 7. **Sheet 2.2 Phase Options:** recalls, dual entry, detector lock and the rest
 8. **Ring and barrier diagram** for the intersection
-9. **Self-check questions**, with answers
+9. **Sheets 2.4, 2.5 and 2.3:** enabling phases and rings, mutual concurrency, how barriers come from 2.5, and how the sequence sets lead or lag
+10. **Sheet 1.3 Startup:** the power-up order (flash, all red, startup phases), startup phases and calls, and why the main street starts in green
+11. **Self-check questions**, with answers
 
 Manual page references are to the Omni-eX v3.10 manual. Timing values in the examples are samples, not answers: use the values your instructor gives you.
 
@@ -26,16 +28,17 @@ Manual page references are to the Omni-eX v3.10 manual. Timing values in the exa
 
 ## Signal timing simulator
 
-**[Open the simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html)** (runs in any browser; best on a laptop screen)
+**[Open the simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html)** (runs in any browser; best on a laptop screen) · **[How to use it: Simulator Guide](simulator_guide.md)**
 
 Fill in the timing sheets as editable grids and watch a simulated intersection respond:
 
-- **Editable sheets:** 2.1 Phase Timing, 2.2 Phase Options, 2.3 / 2.4 Rings (with signal head → phase wiring), 2.5 Concurrency and 4.1 Vehicle Detectors. Each sheet copies to and pastes from a spreadsheet.
+- **Editable sheets:** 1.3 Startup, 2.1 Phase Timing, 2.2 Phase Options, 2.3 / 2.4 Rings (with signal head → phase wiring), 2.5 Concurrency and 4.1 Vehicle Detectors. Each sheet copies to and pastes from a spreadsheet.
 - **The intersection:** the loop layout from the plan (345 ft advance loops, left-turn pockets, side-street loops), cars, pedestrians, and signal and ped heads. Click a lane to add a car.
 - **Front-panel status:** each phase's interval, the Min, Gap and Max timers counting down, vehicle and ped calls, and a sentence saying why each green is still running.
 - **Strip chart:** the last 120 s of both rings (with gap-out and max-out marks), phase calls and detector actuations.
-- **Checks:** the 2.4 and 2.5 tabs show the ring-and-barrier structure the controller works out, and flag mistakes such as non-mutual concurrency, a phase in two rings, or a loop calling a disabled phase.
-- **Presets** that each teach one idea: no main-street recall, gap reduction, the "Ø3 loops left on Ø8" mistake, non-locking advance loops, fixed time, right-turn-lane delay, a standard 8-phase side street, a lagging left, and a concurrency typo.
+- **Power cycle:** replays the power-up sequence from sheet 1.3: startup flash, startup all red, then the startup phases and startup calls.
+- **Checks:** the 1.3, 2.4 and 2.5 tabs show the ring-and-barrier structure the controller works out, and flag mistakes such as non-mutual concurrency, a phase in two rings, a loop calling a disabled phase, or startup phases that can't run together.
+- **Presets** that each teach one idea: no main-street recall, gap reduction, the "Ø3 loops left on Ø8" mistake, non-locking advance loops, fixed time, right-turn-lane delay, a standard 8-phase side street, a lagging left, a concurrency typo, and a startup-phase error.
 
 It's a teaching model, not a full controller: there's no coordination, overlaps, preemption, CBR or variable initial, left turns are protected-only, and right turns aren't modelled.
 
@@ -48,6 +51,7 @@ controller_timing/
 ├── README.md                              (this page)
 ├── controller_timing_study_guide.pdf      (printable study guide)
 ├── controller_timing_study_guide.html     (same guide as a web page; source for the PDF)
+├── simulator_guide.md                     (how to use the simulator, with exercises)
 └── signal_timing_simulator.html           (the simulator: one self-contained page)
 ```
 

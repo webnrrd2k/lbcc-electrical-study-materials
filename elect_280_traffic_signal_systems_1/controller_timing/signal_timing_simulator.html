@@ -58,6 +58,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}
 .sheet th{padding:4px 6px;background:var(--panel);color:var(--ink);white-space:nowrap}
 .sheet th.rl{text-align:left;position:sticky;left:0;z-index:1}
 .sheet td input[type=text]{width:58px;border:0;background:transparent;color:var(--ink);font:15px "IBM Plex Mono",monospace;text-align:center;padding:7px 2px;min-height:36px}
+.sheet td select{border:0;background:transparent;color:var(--ink);font:15px "IBM Plex Mono",monospace;min-height:36px;padding:4px 6px;width:100%;text-align:center}
 .sheet td input[type=text]:focus{background:color-mix(in srgb,var(--blu) 12%,transparent)}
 .sheet td.off{background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--line) 70%,transparent) 6px 7px)}
 .x{appearance:none;-webkit-appearance:none;width:36px;height:34px;margin:0 auto;cursor:pointer;display:block;background:transparent;border:0}
@@ -91,7 +92,7 @@ details summary{cursor:pointer;font-weight:600}
 <header>
   <div>
     <h1>Signal timing simulator</h1>
-    <p class="sub">Long Beach Blvd &amp; Indianapolis Ave · actuated, dual-ring · edit the timing sheets below (2.1–2.5, 4.1) and watch the intersection respond</p>
+    <p class="sub">Long Beach Blvd &amp; Indianapolis Ave · actuated, dual-ring · edit the timing sheets below (1.3, 2.1–2.5, 4.1) and watch the intersection respond</p>
   </div>
 </header>
 
@@ -102,7 +103,7 @@ details summary{cursor:pointer;font-weight:600}
       <button id="run" class="on" aria-pressed="true">Pause</button>
       <button id="step">Step 1 s</button>
       <span class="seg" id="spd"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="5" class="on">5×</button><button data-s="10">10×</button></span>
-      <button id="reset">Restart</button>
+      <button id="reset">Power cycle</button>
       <span class="clock mono" id="clock">0.0 s</span>
     </div>
     <p class="hint">Click a lane to drop a car there. Loops light blue when occupied. A ped dot outlined in red was still in the crosswalk when its phase went yellow.</p>
@@ -123,7 +124,7 @@ details summary{cursor:pointer;font-weight:600}
   <div class="card">
     <h2>Timing strip chart · last 120 s</h2>
     <div class="fig"><canvas id="tc" aria-label="Ring timing diagram, phase calls and detector actuations over the last 120 seconds"></canvas></div>
-    <div class="legend"><span><i style="background:var(--grn)"></i>green</span><span><i style="background:var(--yel)"></i>yellow</span><span><i style="background:var(--red)"></i>red clearance</span><span><i style="background:var(--ink)"></i>vehicle call</span><span><i style="background:var(--blu)"></i>ped call / loop occupied</span><span>G = gap out · M = max out</span></div>
+    <div class="legend"><span><i style="background:var(--grn)"></i>green</span><span><i style="background:var(--yel)"></i>yellow</span><span><i style="background:var(--red)"></i>red clearance</span><span><i style="background:#9aa1ab"></i>startup flash</span><span><i style="background:var(--ink)"></i>vehicle call</span><span><i style="background:var(--blu)"></i>ped call / loop occupied</span><span>G = gap out · M = max out</span></div>
   </div>
 </div>
 
@@ -170,6 +171,7 @@ details summary{cursor:pointer;font-weight:600}
         <li><b>Rings and barriers (2.4 / 2.5).</b> Pick <i>Standard 8-phase side street</i>: Indianapolis NB and SB now run together on Ø4 + Ø8. Open the 2.3/2.4 and 2.5 tabs to see what changed, and compare the delay table with split phasing.</li>
         <li><b>A concurrency typo.</b> Pick <i>Concurrency typo</i>. The 2.5 tab shows an amber cell and a red check message, and the strip chart shows Ø1 and Ø5 no longer running together. Fix the missing X.</li>
         <li><b>Lead or lag.</b> Pick <i>Lagging Ø1 left</i>: only the 2.3 sequence changed, yet Ø2 now starts with Ø5 and Ø1 follows with Ø6.</li>
+        <li><b>Power-up (1.3).</b> Press <i>Power cycle</i> and watch: startup flash, then all red, then Ø2 + Ø6, with startup calls sending the first cycle to every phase. Try starting in Y, or set Long Beach Blvd to flash yellow in the 1.3 tab. Then pick <i>Startup error: Ø2 + Ø3</i>.</li>
         <li><b>Fixed time.</b> Pick <i>Max recall everywhere</i>. Every phase runs to Max regardless of traffic: compare the delay table with actuated operation.</li>
       </ol>
       <p class="hint">Simplified model: no coordination, overlaps, preemption, unit minimum yellow, CBR or variable initial. Left turns are protected-only; right turns aren't modelled. Rings and concurrency are fully editable; barrier groups are worked out from 2.5. Detector layout follows your plan sheet; timing values are samples.</p>
@@ -204,7 +206,8 @@ function baseCfg(){
   const rg=[0,1,2,3].map(()=>Object.fromEntries(PH.map(p=>[p,false])));
   [1,2,3,4].forEach(p=>rg[0][p]=true);[5,6].forEach(p=>rg[1][p]=true);
   const cc=mat();[[1,5],[1,6],[2,5],[2,6]].forEach(([a,b])=>{cc[a][b]=cc[b][a]=true});
-  return {t,o,d,rg,cc,seq:['1,2,3,4','5,6','',''],hd:{EBL:5,EBT:2,WBL:1,WBT:6,NB:3,SB:4}};
+  const su={st:Object.fromEntries(PH.map(p=>[p,p==2||p==6?'G':'.'])),next:Object.fromEntries(PH.map(p=>[p,false])),vc:Object.fromEntries(PH.map(p=>[p,p<=6])),pc:Object.fromEntries(PH.map(p=>[p,false])),flash:6,allred:4,fc:{EBL:'R',EBT:'R',WBL:'R',WBT:'R',NB:'R',SB:'R'}};
+  return {t,o,d,rg,cc,seq:['1,2,3,4','5,6','',''],hd:{EBL:5,EBT:2,WBL:1,WBT:6,NB:3,SB:4},su};
 }
 const PRESETS=[
  ['Example sheet (study guide values)','The sample timing from the study guide. 2.4: phases 1–6, Ring 1 = 1–4, Ring 2 = 5–6. 2.5: 1/2 with 5/6; 3 and 4 run alone (split phase).',c=>c],
@@ -218,6 +221,7 @@ const PRESETS=[
    c.o[3].en=false;c.o[8].en=true;c.rg[0][3]=false;c.rg[1][8]=true;c.cc[4][8]=c.cc[8][4]=true;c.seq=['1,2,4','5,6,8','',''];c.hd.NB=8;[22,23,26].forEach(n=>c.d[n].cp=8);c.t[8]={...c.t[3]};return c}],
  ['Lagging Ø1 left (2.3 Ring 1 = 2,1,3,4)','Only the sequence changes: Ø2 now leads and Ø1 lags, so Ø2 runs with Ø5 first, then Ø1 runs with Ø6. Phase numbers don\'t set the order; the 2.3 sequence does.',c=>{c.seq[0]='2,1,3,4';return c}],
  ['Concurrency typo (row 5 missing Ø1)','Row 1 lists Ø5 but row 5 doesn\'t list Ø1. Concurrency must be mutual, so 1 and 5 are treated as conflicting: the lefts can no longer run together. See the 2.5 check messages.',c=>{c.cc[5][1]=false;return c}],
+ ['Startup error: Ø2 + Ø3 (1.3)','Sheet 1.3 starts Ø2 and Ø3 together, but they are both in Ring 1 and conflict. Open the 1.3 tab to read the check, then press Power cycle: only the first compatible startup phase starts.',c=>{c.su.st[3]='G';return c}],
  ['Caltrans default 2.4/2.5 left unchanged','The pre-printed sheet: all 8 phases enabled, Ring 2 = 5–8, and 3/4 concurrent with 7/8. Ø7/Ø8 have no heads or loops here, so the checks list what that leaves dangling.',c=>{
    PH.forEach(p=>c.o[p].en=true);[7,8].forEach(p=>c.rg[1][p]=true);[[3,7],[3,8],[4,7],[4,8]].forEach(([a,b])=>{c.cc[a][b]=c.cc[b][a]=true});c.seq=['1,2,3,4','5,6,7,8','',''];return c}]];
 
@@ -252,6 +256,12 @@ function rebuild(){
   HEADS.forEach(([h,l])=>{const p=cfg.hd[h];if(!en(p))issues.push(`${l} heads are wired to Ø${p||0}, which isn't an enabled phase, so they will stay red (heads).`)});
   DETS.forEach(x=>{const p=cfg.d[x.n].cp;if(p&&!en(p))issues.push(`Det ${x.n} (${x.nm}) calls Ø${p}, which isn't enabled, so its cars are never seen (4.1).`)});
   PH.forEach(p=>{if(en(p)&&!HEADS.some(([h])=>cfg.hd[h]==p))info.push(`Ø${p} is enabled but no signal heads are wired to it.`)});
+  const su=cfg.su,sp=PH.filter(p=>su.st[p]&&su.st[p]!='.');
+  sp.forEach(p=>{if(!en(p))issues.push(`1.3 starts Ø${p} (${su.st[p]}), but Ø${p} isn't an enabled phase in a ring.`)});
+  const spe=sp.filter(en);
+  for(const p of spe)for(const q of spe)if(p<q){if(ringOf[p]==ringOf[q])issues.push(`1.3 starts Ø${p} and Ø${q}, which are both in Ring ${ringOf[p]+1}. Startup phases must be compatible: one per ring.`);else if(!conc(p,q))issues.push(`1.3 starts Ø${p} and Ø${q}, which aren't concurrent on 2.5. Startup phases must be compatible.`)}
+  if(!spe.length)info.push('1.3 has no startup phases: after the all red, the controller rests in red until a call arrives.');
+  PH.forEach(p=>{if(su.next[p]&&!en(p))issues.push(`1.3 Next Phase lists Ø${p}, which isn't enabled.`)});
   ST={ringOf,en,conc,seq,gOf,groups,issues,info};
 }
 
@@ -278,11 +288,33 @@ function fresh(){
   DETS.forEach(x=>S.det[x.n]={occ:false,occT:0,eff:false,ext:0});
   Object.values(LANES).forEach(L=>{L.cars=[];L.pend=0});
   MOVES.forEach(m=>S.stats[m[0]]={n:0,d:0});
-  if(ST.groups.length){
-    const g0=ST.gOf[2]!=null?ST.gOf[2]:0;S.grp=g0;
-    const st=[];[0,1,2,3].forEach(r=>{const sq=seqIn(r,g0);const p=sq.find(q=>O(q).dual&&concActive(r,q))||sq.find(q=>concActive(r,q));if(p!=null){startGreen(r,p);st.push(p)}});
-    log('Startup: '+(st.length?st.map(p=>'Ø'+p).join(' + ')+' green':'no phases'));
-  }else log('No usable phases: check 2.4');
+  S.mode='flash';S.modeT=Math.max(0,cfg.su.flash);S.nxt=new Set();
+  log('Power up: startup flash '+S.modeT+' s');
+  powerStep(0);
+}
+// power-up sequence from sheet 1.3: flash, all red, then the startup phases
+function powerStep(dt){
+  S.modeT-=dt;
+  if(S.mode=='flash'&&S.modeT<=1e-9){S.mode='allred';S.modeT=Math.max(0,cfg.su.allred);log('Startup all red '+S.modeT+' s')}
+  if(S.mode=='allred'&&S.modeT<=1e-9){S.mode='run';runStart()}
+}
+function runStart(){
+  const su=cfg.su;if(!ST.groups.length){log('No usable phases: check 2.4');return}
+  const chosen=[];
+  PH.filter(p=>su.st[p]&&su.st[p]!='.'&&en(p)).forEach(p=>{const r=ringOf(p);
+    if(active(r)||chosen.some(q=>!ST.conc(p,q))){log('1.3: Ø'+p+' skipped (not compatible with '+chosen.map(q=>'Ø'+q).join(', ')+')');return}
+    const P=S.ph[p],c=su.st[p];
+    if(c=='G'||c=='W'){startGreen(r,p);P.ped=c=='W'&&T(p).walk>0?'W':'-';P.pT=0;if(c=='W')startWalkers(p)}
+    else{Object.assign(P,{st:c=='Y'?'Y':'C',t:0,end:'',reason:''});Object.assign(S.ring[r],{cur:p,next:null,pend:null,ready:false})}
+    chosen.push(p)});
+  if(chosen.length)S.grp=ST.gOf[chosen[0]];
+  log('Startup: '+(chosen.length?chosen.map(p=>'Ø'+p+' '+su.st[p]).join(' + '):'no startup phases, resting in red'));
+  const vc=PH.filter(p=>su.vc[p]&&en(p)),pc=PH.filter(p=>su.pc[p]&&en(p)&&T(p).walk>0),nx=PH.filter(p=>su.next[p]&&en(p));
+  vc.forEach(p=>{if(S.ph[p].st!='G')S.ph[p].lock=true});
+  pc.forEach(p=>{if(!(S.ph[p].st=='G'&&S.ph[p].ped!='-'))S.ph[p].pCall=true});
+  nx.forEach(p=>{S.nxt.add(p);if(S.ph[p].st!='G')S.ph[p].lock=true});
+  if(vc.length||pc.length)log('Startup calls: '+[...vc.map(p=>'V'+p),...pc.map(p=>'P'+p)].join(' '));
+  if(nx.length)log('Next phases: '+nx.map(p=>'Ø'+p).join(' + '));
 }
 function log(m){S.log.unshift(S.t.toFixed(1).padStart(6)+'  '+m);if(S.log.length>60)S.log.pop()}
 
@@ -291,8 +323,8 @@ const T=p=>cfg.t[p],O=p=>cfg.o[p];
 const en=p=>ST.en(p);
 const ringOf=p=>ST.ringOf[p];
 function presence(p){return DETS.some(x=>{const c=cfg.d[x.n];return c.cp==p&&c.call&&S.det[x.n].eff})}
-function vDem(p){if(!en(p))return false;const o=O(p);return S.ph[p].lock||o.minR||o.maxR||presence(p)}
-function pDem(p){return en(p)&&T(p).walk>0&&(S.ph[p].pCall||O(p).pedR)}
+function vDem(p){if(!en(p)||S.mode!='run')return false;const o=O(p);return S.ph[p].lock||o.minR||o.maxR||presence(p)}
+function pDem(p){return S.mode=='run'&&en(p)&&T(p).walk>0&&(S.ph[p].pCall||O(p).pedR)}
 function call(p){return vDem(p)||pDem(p)}
 function conflicts(p,q){return q!=p&&!ST.conc(p,q)}
 function conflictingCall(p){return PH.some(q=>en(q)&&conflicts(p,q)&&call(q))}
@@ -304,6 +336,7 @@ function startGreen(r,p){
   const P=S.ph[p];Object.assign(P,{st:'G',t:0,gT:0,gap:0,maxT:0,tbrT:0,ttrT:0,lock:false,end:''});
   if(pDem(p)){P.ped='W';P.pT=0;P.pCall=false;startWalkers(p)}else P.ped='-';
   Object.assign(S.ring[r],{cur:p,next:null,pend:null,ready:false});
+  S.nxt&&S.nxt.delete(p);
 }
 function allowedGap(p){
   const t=T(p),P=S.ph[p];
@@ -344,23 +377,28 @@ function stepCtrl(dt){
     const p=c.cp,P=p>=1&&p<=8?S.ph[p]:null,green=P&&P.st=='G';
     if(green){ if(occ)D.ext=c.ext; else D.ext=Math.max(0,D.ext-dt); D.eff=occ||D.ext>0 }
     else{ D.ext=0; D.eff=occ&&D.occT>=c.delay }
-    if(!P||!en(p))return;
+    if(!P||!en(p)||S.mode!='run')return;
     if(green){ if(c.pass&&D.eff)P.gap=0 }
     else if(D.eff&&c.call){
       const lk=O(p).lock||(c.ylock&&P.st!='G')||(c.rlock&&(P.st=='R'||P.st=='C'));
       if(lk)P.lock=true;
     }
   });
+  if(S.mode!='run'){powerStep(dt);return}
   if(!ST.groups.length)return;
   const g=S.grp;
+  const nxIn=G=>[...(S.nxt||[])].filter(q=>ST.gOf[q]==G&&call(q));
   // ring timing
   for(let r=0;r<4;r++){
     const R=S.ring[r],p=R.cur;if(p==null)continue;const P=S.ph[p];
     if(P.st=='G'){
       timeGreen(p,dt);
       const seq=seqIn(r,g),i=seq.indexOf(p);
-      let next=null;for(let k=i+1;k<seq.length;k++)if(call(seq[k])){next=seq[k];break}
-      if(next==null&&!otherGrpCall(g)){for(let k=0;k<i;k++)if(call(seq[k])){next=seq[k];break}}
+      let next=null;
+      const nxHere=nxIn(g).filter(q=>seq.includes(q)&&q!=p),nxAway=(S.nxt&&S.nxt.size)&&!nxIn(g).length;
+      if(nxHere.length)next=nxHere[0];
+      else if(!nxAway){for(let k=i+1;k<seq.length;k++)if(call(seq[k])){next=seq[k];break}
+        if(next==null&&!otherGrpCall(g)){for(let k=0;k<i;k++)if(call(seq[k])){next=seq[k];break}}}
       R.ready=false;
       const blocking=[0,1,2,3].some(r2=>r2!=r&&S.ring[r2].pend!=null&&!ST.conc(p,S.ring[r2].pend));
       if(P.want){ if(next!=null)endGreen(r,p,next); else if(otherGrpCall(g))R.ready=true; else if(blocking)endGreen(r,p,null) }
@@ -370,7 +408,8 @@ function stepCtrl(dt){
   // start pending phases once they are compatible with what's running
   for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur==null&&R.pend!=null&&concActive(r,R.pend)){const p=R.pend;startGreen(r,p)}}
   // a ring resting in red may join while its barrier group is active
-  if(!S.crossing&&[0,1,2,3].some(active))for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur!=null||R.pend!=null)continue;
+  const nxElsewhere=[...(S.nxt||[])].some(q=>ST.gOf[q]!=g&&call(q));
+  if(!S.crossing&&!nxElsewhere&&[0,1,2,3].some(active))for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur!=null||R.pend!=null)continue;
     const p=seqIn(r,g).find(q=>call(q)&&concActive(r,q));if(p!=null){startGreen(r,p);log('Ø'+p+' green')}}
   // barrier
   const act=[0,1,2,3].filter(active);
@@ -379,12 +418,12 @@ function stepCtrl(dt){
   }
   if(S.ring.every(R=>R.cur==null&&R.pend==null)){
     const K=ST.groups.length,has=G=>ST.groups[G].some(call);
-    let G=null;for(let k=1;k<=K;k++){const c=(g+k)%K;if(has(c)){G=c;break}}
+    let G=null;const nx=[...(S.nxt||[])].find(call);if(nx!=null)G=ST.gOf[nx];else for(let k=1;k<=K;k++){const c=(g+k)%K;if(has(c)){G=c;break}}
     if(G!=null){
       if(G!=g)log('Barrier crossed → group '+ST.groups[G].map(p=>'Ø'+p).join(' '));
       S.grp=G;S.crossing=false;
       const started=[];
-      [0,1,2,3].forEach(r=>{const p=seqIn(r,G).find(call);if(p==null)return;if(concActive(r,p)){startGreen(r,p);started.push(p)}else S.ring[r].pend=p});
+      [0,1,2,3].forEach(r=>{const sq=seqIn(r,G);const p=sq.find(q=>S.nxt&&S.nxt.has(q)&&call(q))??sq.find(call);if(p==null)return;if(concActive(r,p)){startGreen(r,p);started.push(p)}else S.ring[r].pend=p});
       [0,1,2,3].forEach(r=>{if(active(r)||S.ring[r].pend!=null||!started.length)return;const p=seqIn(r,G).find(q=>O(q).dual&&concActive(r,q));if(p!=null){startGreen(r,p);started.push(p)}});
       if(started.length)log(started.map(p=>'Ø'+p).join(' + ')+' green');
     }
@@ -393,7 +432,7 @@ function stepCtrl(dt){
 
 // ---------- traffic ----------
 function laneRate(L){const k=L.id;if(k.endsWith('L'))return VOL.left;if(k.startsWith('EB')||k.startsWith('WB'))return VOL.main/3;return VOL.side/2}
-function sigFor(L){const p=cfg.hd[L.hd];return p>=1&&p<=8&&en(p)?S.ph[p].st:'R'}
+function sigFor(L){if(S.mode=='flash')return cfg.su.fc[L.hd]=='Y'?'G':'R';if(S.mode=='allred')return 'R';const p=cfg.hd[L.hd];return p>=1&&p<=8&&en(p)?S.ph[p].st:'R'}
 function spawn(L){
   const first=L.cars[L.cars.length-1];const s0=L.sStart;
   if(first&&first.s-first.len<s0+8)return false;
@@ -434,7 +473,7 @@ function startWalkers(p){XW.forEach((x,i)=>{if(xph(x)!=p)return;const L=Math.hyp
   S.wait[i].forEach(w=>S.peds.push({ph:p,xi:i,side:w.side,sp:w.sp,u:0,L,done:false,caught:false}));S.wait[i]=[]})}
 
 function record(){
-  S.hist.push({t:S.t,st:PH.map(p=>S.ph[p].st),end:PH.map(p=>S.ph[p].st=='Y'&&S.ph[p].t<0.11?S.ph[p].end:''),vc:PH.map(p=>vDem(p)&&S.ph[p].st!='G'),pc:PH.map(p=>pDem(p)),d:DETS.map(x=>S.det[x.n].occ)});
+  S.hist.push({t:S.t,m:S.mode[0],st:PH.map(p=>S.ph[p].st),end:PH.map(p=>S.ph[p].st=='Y'&&S.ph[p].t<0.11?S.ph[p].end:''),vc:PH.map(p=>vDem(p)&&S.ph[p].st!='G'),pc:PH.map(p=>pDem(p)),d:DETS.map(x=>S.det[x.n].occ)});
   if(S.hist.length>1400)S.hist.shift();
 }
 function tick(dt){stepTraffic(dt);stepCtrl(dt);S.t=Math.round((S.t+dt)*10)/10;record()}
@@ -453,7 +492,7 @@ function pos(L,s){
 const CARC=['#f2f2f2','#2b6cb0','#c53030','#1a1a1a','#d69e2e','#718096'];
 function head(x,y,st,arrow,p){
   const r=3.2*sc*3;cx.fillStyle='#111';cx.beginPath();cx.roundRect(X(x)-r*1.3,Y(y)-r*1.3,r*2.6,r*2.6,3);cx.fill();
-  const col=st=='G'?'#22c55e':st=='Y'?'#facc15':'#ef4444';cx.fillStyle=col;
+  const col=st=='G'?'#22c55e':st=='Y'?'#facc15':st=='O'?'#3a3a3a':'#ef4444';cx.fillStyle=col;
   if(arrow){cx.save();cx.translate(X(x),Y(y));cx.font=`700 ${Math.max(9,r*1.9)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('←',0,0);cx.restore()}
   else{cx.beginPath();cx.arc(X(x),Y(y),r*.85,0,7);cx.fill()}
   cx.fillStyle='#fff';cx.font=`700 ${Math.max(9,r*1.1)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Ø'+p,X(x),Y(y)+r*2.1);
@@ -489,10 +528,10 @@ function draw(){
   Object.values(LANES).forEach(L=>L.cars.forEach(c=>{const [p,a]=pos(L,c.s-c.len/2);cx.save();cx.translate(X(p[0]),Y(p[1]));cx.rotate(a);
     cx.fillStyle=CARC[c.hue];cx.beginPath();cx.roundRect(-c.len/2*sc,-3.2*sc,c.len*sc,6.4*sc,1.8*sc);cx.fill();
     cx.fillStyle='rgba(20,30,40,.55)';cx.fillRect((c.len/2-6)*sc,-2.4*sc,2.6*sc,4.8*sc);cx.restore()}));
-  const hs=h=>{const p=cfg.hd[h];if(!(p>=1&&p<=8)||!en(p))return 'R';const s=S.ph[p].st;return s=='C'?'R':s};
+  const hs=h=>{if(S.mode=='flash')return Math.floor(S.t*2)%2?'O':(cfg.su.fc[h]=='Y'?'Y':'R');if(S.mode=='allred')return 'R';const p=cfg.hd[h];if(!(p>=1&&p<=8)||!en(p))return 'R';const s=S.ph[p].st;return s=='C'?'R':s};
   head(-37,22,hs('EBT'),false,cfg.hd.EBT);head(-37,5,hs('EBL'),true,cfg.hd.EBL);head(37,-22,hs('WBT'),false,cfg.hd.WBT);head(37,-5,hs('WBL'),true,cfg.hd.WBL);head(12,53,hs('NB'),false,cfg.hd.NB);head(-12,-53,hs('SB'),false,cfg.hd.SB);
   XW.forEach((x,i)=>{const p=xph(x),P=p>=1&&p<=8?S.ph[p]:null;const t=P&&P.st=='G'?P.ped:'-';
-    const col=t=='W'?'#f5f5f5':t=='F'?(Math.floor(S.t*2)%2?'#ff8c42':'#3a2a1a'):'#ff8c42';
+    const col=S.mode=='flash'?'#2a2a2a':t=='W'?'#f5f5f5':t=='F'?(Math.floor(S.t*2)%2?'#ff8c42':'#3a2a1a'):'#ff8c42';
     [x.a,x.b].forEach(e=>{cx.fillStyle='#111';cx.fillRect(X(e[0])-5,Y(e[1])-5,10,10);cx.fillStyle=col;cx.fillRect(X(e[0])-3.5,Y(e[1])-3.5,7,7)});
     [0,1].forEach(sd=>{const k=S.wait[i].filter(w=>w.side==sd).length;const e=sd?x.b:x.a;for(let j=0;j<k;j++){cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(X(e[0])+(j%4)*4-6,Y(e[1])+9+Math.floor(j/4)*4,2.2,0,7);cx.fill()}});
   });
@@ -523,7 +562,7 @@ function chart(){
   const colOf=s=>s=='G'?'#17a34a':s=='Y'?'#f0b000':s=='C'?'#e03131':null;
   const ringRows=rows.filter(q=>q.k[0]=='r');
   for(let i=0;i<H0.length;i++){const h=H0[i];if(h.t<t0)continue;const x=xs(h.t),xw=Math.max(1,(W-L-R)/win*0.1+0.6);
-    ringRows.forEach(rw=>{const p=ST.seq[rw.r].find(p=>h.st[p-1]!='R');if(!p)return;tx.fillStyle=colOf(h.st[p-1]);tx.fillRect(x,rw.y+2,xw,rw.h-4)});
+    ringRows.forEach(rw=>{if(h.m=='f'||h.m=='a'){tx.fillStyle=h.m=='f'?'#9aa1ab':'#e03131';tx.globalAlpha=h.m=='f'?.8:.55;tx.fillRect(x,rw.y+2,xw,rw.h-4);tx.globalAlpha=1;return}const p=ST.seq[rw.r].find(p=>h.st[p-1]!='R');if(!p)return;tx.fillStyle=colOf(h.st[p-1]);tx.fillRect(x,rw.y+2,xw,rw.h-4)});
     enP.forEach(p=>{const rw=rows.find(q=>q.k=='c'+p);if(h.vc[p-1]){tx.fillStyle=ink;tx.fillRect(x,rw.y+1,xw,rw.h/2-1)}if(h.pc[p-1]){tx.fillStyle='#2f6bff';tx.fillRect(x,rw.y+rw.h/2,xw,rw.h/2-1)}});
     h.d.forEach((o,j)=>{if(o){const rw=rows.find(q=>q.k=='d'+j);tx.fillStyle='#2f6bff';tx.fillRect(x,rw.y+1,xw,rw.h-2)}});
   }
@@ -543,14 +582,14 @@ function fmt(v){return v==null?'':v.toFixed(1)}
 function status(){
   const g=PH.filter(p=>S.ph[p].st=='G');
   const G=ST.groups[S.grp];
-  nowEl.textContent=(g.length?g.map(p=>'Ø'+p).join(' + ')+' green':'All red / clearing')+(G?' · barrier group '+G.map(p=>'Ø'+p).join(' '):'');
+  if(S.mode!='run'){nowEl.textContent=(S.mode=='flash'?'Startup flash':'Startup all red')+' · '+Math.max(0,S.modeT).toFixed(1)+' s left (sheet 1.3)'}else nowEl.textContent=(g.length?g.map(p=>'Ø'+p).join(' + ')+' green':'All red / clearing')+(G?' · barrier group '+G.map(p=>'Ø'+p).join(' '):'');
   stb.innerHTML=PH.map(p=>{const P=S.ph[p],t=T(p);if(!en(p))return `<tr><td>Ø${p}</td><td><span class="chip X">off</span></td><td colspan="5" class="why">not enabled / no ring</td></tr>`;
-    const cls=P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'C':'R',lab=P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'RC':'R';
+    const cls=P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'C':'R',lab=S.mode=='flash'?'FL':S.mode=='allred'?'AR':P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'RC':'R';
     const mn=P.st=='G'?Math.max(0,t.min-P.gT):null,gp=P.st=='G'?Math.max(0,(P.ag??t.pass)-P.gap):null,mx=P.st=='G'&&t.max>0?Math.max(0,t.max-P.maxT):null;
     const ped=P.st=='G'&&P.ped=='W'?'Walk '+Math.max(0,t.walk-P.pT).toFixed(0):P.st=='G'&&P.ped=='F'?'FDW '+Math.max(0,t.pclr-P.pT).toFixed(0):'';
     const calls=(vDem(p)&&P.st!='G'?'<b class="v" title="vehicle call">V</b>':'')+(pDem(p)?'<b class="p" title="ped call">P</b>':'');
     return `<tr><td>Ø${p}<span class="why"> R${ringOf(p)+1}</span></td><td><span class="chip ${cls}">${lab}</span></td><td class="n mono">${fmt(mn)}</td><td class="n mono">${gp==null?'':fmt(gp)+'<span class="why">/'+(P.ag??t.pass).toFixed(1)+'</span>'}</td><td class="n mono">${mx==null?'':(P.maxT>0?fmt(mx):'<span class="why">held</span>')}</td><td class="mono" style="font-size:13px">${ped}</td><td class="calls">${calls}</td></tr>`}).join('');
-  whys.innerHTML=[0,1,2,3].map(r=>{const R=S.ring[r];if(R.cur!=null&&S.ph[R.cur].st=='G'){const p=R.cur;const w=R.ready?'holding at the barrier for the other ring(s)':S.ph[p].why;return `<div class="why"><b style="color:var(--ink)">Ø${p}:</b> ${esc(w)}</div>`}
+  whys.innerHTML=S.mode!='run'?'<div class="why">Power-up sequence: no calls are registered and no phase timers run until the startup phases begin.</div>':[0,1,2,3].map(r=>{const R=S.ring[r];if(R.cur!=null&&S.ph[R.cur].st=='G'){const p=R.cur;const w=R.ready?'holding at the barrier for the other ring(s)':S.ph[p].why;return `<div class="why"><b style="color:var(--ink)">Ø${p}:</b> ${esc(w)}</div>`}
     if(R.pend!=null)return `<div class="why"><b style="color:var(--ink)">Ø${R.pend}:</b> waiting in red: not concurrent with the phase running in another ring</div>`;return ''}).join('');
   document.getElementById('clock').textContent=S.t.toFixed(1)+' s';
   document.getElementById('log').innerHTML=S.log.slice(0,40).map(l=>`<li>${esc(l)}</li>`).join('');
@@ -562,8 +601,8 @@ function status(){
 // ---------- sheets ----------
 let tab='t21';
 const sheetEl=document.getElementById('sheet'),shint=document.getElementById('shint'),checksEl=document.getElementById('checks');
-const TABS=[['t21','2.1 Phase Timing'],['t22','2.2 Phase Options'],['t24','2.3 / 2.4 Rings'],['t25','2.5 Concurrency'],['t41','4.1 Vehicle Detectors']];
-const HINT={t21:'Seconds. "/10" rows are tenths on the real controller (3.6 s is stored as 36); type seconds here. Changes take effect on the next interval.',
+const TABS=[['t13','1.3 Startup'],['t21','2.1 Phase Timing'],['t22','2.2 Phase Options'],['t24','2.3 / 2.4 Rings'],['t25','2.5 Concurrency'],['t41','4.1 Vehicle Detectors']];
+const HINT={t13:'Takes effect at the next power-up: press Power cycle. Startup phases must be compatible (one per ring, concurrent on 2.5). . = red, no timers · W = green with Walk · G = green without Walk · Y = yellow · R = red clearance. Startup calls last one cycle. Flash colours come from sheet 1.4 (the Caltrans default flashes every vehicle channel red).',t21:'Seconds. "/10" rows are tenths on the real controller (3.6 s is stored as 36); type seconds here. Changes take effect on the next interval.',
   t22:'Click a cell to mark an X.',
   t24:'2.4: mark Enable, then exactly one ring per enabled phase. 2.3: the order each ring serves its phases. Signal heads: which phase drives each set of heads (the channel idea from sheet 1.4). Changing any of these restarts the controller, like loading a new database.',
   t25:'Row = phase; mark the phases in other rings it may run with. Must be mutual (mirror across the diagonal). Grey cells are same-ring pairs, which can never be concurrent. Amber cells have no matching X in the mirror cell. Changes restart the controller.',
@@ -577,7 +616,7 @@ function structureLine(){
   return `<div class="scroll"><table class="rb"><tr><th></th>${ST.groups.map((G,i)=>`<th>Barrier group ${i+1}</th>`).join('')}</tr>${rings.map(r=>`<tr><th>Ring ${r+1}</th>${cells(r)}</tr>`).join('')}</table></div>`;
 }
 function renderChecks(){
-  if(tab!='t24'&&tab!='t25'){checksEl.innerHTML='';return}
+  if(tab!='t24'&&tab!='t25'&&tab!='t13'){checksEl.innerHTML='';return}
   const it=ST.issues.map(m=>`<li class="bad">${esc(m)}</li>`).join('')+ST.info.map(m=>`<li>${esc(m)}</li>`).join('');
   checksEl.innerHTML=`<div class="chk"><b>Resulting ring-and-barrier structure</b>${structureLine()}<ul>${it||'<li class="ok">No problems found.</li>'}</ul></div>`;
 }
@@ -585,6 +624,15 @@ function renderSheet(){
   document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k==tab}" class="${k==tab?'on':''}" data-t="${k}">${l}</button>`).join('');
   const phHead=lab=>'<tr><th class="rl">'+lab+'</th>'+PH.map(p=>`<th>Ø${p}</th>`).join('')+'</tr>';
   let h='';
+  if(tab=='t13'){const su=cfg.su;
+    h='<h3 class="sh">1.3 Startup</h3><table class="sheet">'+phHead('Phase #')+
+      `<tr><th class="rl">Startup Phases</th>${PH.map(p=>`<td class="${en(p)?'':'off'}"><select id="su-st-${p}" data-s="su" data-k="st" data-p="${p}" aria-label="Startup state phase ${p}">${['.','W','G','Y','R'].map(c=>`<option${su.st[p]==c?' selected':''}>${c}</option>`).join('')}</select></td>`).join('')}</tr>`+
+      [['next','Next Phase'],['vc','Startup Veh Call'],['pc','Startup Ped Call']].map(([k,l])=>`<tr><th class="rl">${l}</th>${PH.map(p=>box('su',k,p,su[k][p],`${l} phase ${p}`,en(p)?'':' class="off"')).join('')}</tr>`).join('')+'</table>'+
+      '<div class="grid2" style="margin-top:12px;align-items:start"><div><h3 class="sh">Startup times</h3><table class="sheet">'+
+      `<tr><th class="rl">Startup Flash (0–255 s)</th>${num('suv','flash',0,su.flash,'Startup flash seconds',60)}</tr><tr><th class="rl">Startup All Red (0–255 s)</th>${num('suv','allred',0,su.allred,'Startup all red seconds',60)}</tr></table>`+
+      '<div class="bar"><button data-act="power">Power cycle now</button></div></div>'+
+      '<div><h3 class="sh">Flash colour (1.4 Flash Red / Flash Yel)</h3><table class="sheet">'+HEADS.map(([k,l])=>`<tr><th class="rl">${l}</th><td><select id="fc-${k}" data-s="fc" data-k="${k}" data-p="0" aria-label="${l} flash colour"><option value="R"${su.fc[k]=='R'?' selected':''}>Red</option><option value="Y"${su.fc[k]=='Y'?' selected':''}>Yellow</option></select></td></tr>`).join('')+'</table></div></div>';
+  }
   if(tab=='t21')h='<table class="sheet">'+phHead('Phase')+T21.map(([k,l])=>`<tr><th class="rl">${l}</th>`+PH.map(p=>`<td class="${en(p)?'':'off'}"><input type="text" inputmode="decimal" id="t21-${k}-${p}" data-s="t21" data-k="${k}" data-p="${p}" value="${cfg.t[p][k]}" aria-label="${l} phase ${p}"></td>`).join('')+'</tr>').join('')+'</table>';
   if(tab=='t22')h='<table class="sheet">'+phHead('Phase')+T22.map(([k,l])=>`<tr><th class="rl">${l}</th>`+PH.map(p=>box('t22',k,p,cfg.o[p][k],`${l} phase ${p}`,en(p)?'':' class="off"')).join('')+'</tr>').join('')+'</table>';
   if(tab=='t24'){
@@ -615,10 +663,15 @@ sheetEl.addEventListener('input',e=>{const i=e.target,s=i.dataset.s,k=i.dataset.
   else if(s=='cc'){cfg.cc[+k][p]=i.checked;structural()}
   else if(s=='seq'){cfg.seq[+k]=i.value}
   else if(s=='hd'){cfg.hd[k]=Math.min(8,Math.round(val()))}
+  else if(s=='su'){if(k=='st')cfg.su.st[p]=i.value;else cfg.su[k][p]=i.checked;rebuild();renderChecks()}
+  else if(s=='suv'){cfg.su[k]=Math.min(255,val())}
+  else if(s=='fc'){cfg.su.fc[k]=i.value}
 });
+sheetEl.addEventListener('click',e=>{const b=e.target.closest('[data-act=power]');if(b)restart()});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderSheet()});
 const YN=b=>b?'X':'';
 function toTSV(){
+  if(tab=='t13'){const su=cfg.su;return ['Phase #\t'+PH.join('\t'),'Startup Phases\t'+PH.map(p=>su.st[p]).join('\t'),'Next Phase\t'+PH.map(p=>YN(su.next[p])).join('\t'),'Startup Veh Call\t'+PH.map(p=>su.vc[p]?'On':'').join('\t'),'Startup Ped Call\t'+PH.map(p=>su.pc[p]?'On':'').join('\t'),'','Startup Flash\t'+su.flash,'Startup All Red\t'+su.allred,'',...HEADS.map(([k,l])=>`Flash colour ${l}\t${su.fc[k]}`)].join('\n')}
   if(tab=='t21')return ['Phase\t'+PH.join('\t'),...T21.map(([k,l])=>l+'\t'+PH.map(p=>cfg.t[p][k]).join('\t'))].join('\n');
   if(tab=='t22')return ['Phase\t'+PH.join('\t'),...T22.map(([k,l])=>l+'\t'+PH.map(p=>YN(cfg.o[p][k])).join('\t'))].join('\n');
   if(tab=='t24')return ['Phase #\t'+PH.join('\t'),'Enable\t'+PH.map(p=>YN(cfg.o[p].en)).join('\t'),...[0,1,2,3].map(r=>`Ring ${r+1}\t`+PH.map(p=>YN(cfg.rg[r][p])).join('\t')),'',...[0,1,2,3].map(r=>`Sequence ring ${r+1}\t${cfg.seq[r]}`),'',...HEADS.map(([k,l])=>`${l}\t${cfg.hd[k]}`)].join('\n');
@@ -631,7 +684,15 @@ document.getElementById('apply').addEventListener('click',()=>{
   const m=document.getElementById('pastemsg');const rows=document.getElementById('paste').value.split(/\r?\n/).map(r=>r.split('\t')).filter(r=>r[0]&&r[0].trim());let n=0,str=false;
   const lab=r=>r[0].trim().toLowerCase(),cell=(r,i)=>(r[i+1]??'').trim();
   rows.forEach(r=>{const L=lab(r);
-    if(tab=='t21'){const d=T21.find(([k,l])=>l.toLowerCase()==L);if(!d)return;PH.forEach((p,i)=>{const v=parseFloat(cell(r,i));cfg.t[p][d[0]]=isFinite(v)?Math.max(0,v):0});n++}
+    if(tab=='t13'){const su=cfg.su;
+      if(L=='startup phases'){PH.forEach((p,i)=>{const c=cell(r,i).toUpperCase();su.st[p]=['W','G','Y','R'].includes(c)?c:'.'});n++}
+      else if(L=='next phase'){PH.forEach((p,i)=>su.next[p]=yes(cell(r,i)));n++}
+      else if(L=='startup veh call'){PH.forEach((p,i)=>su.vc[p]=yes(cell(r,i)));n++}
+      else if(L=='startup ped call'){PH.forEach((p,i)=>su.pc[p]=yes(cell(r,i)));n++}
+      else if(L=='startup flash'||L=='startup all red'){const v=parseFloat(cell(r,0));su[L=='startup flash'?'flash':'allred']=isFinite(v)?Math.min(255,Math.max(0,v)):0;n++}
+      else{const hd=HEADS.find(([k,l])=>('flash colour '+l).toLowerCase()==L);if(hd){su.fc[hd[0]]=/^y/i.test(cell(r,0))?'Y':'R';n++}}
+      rebuild()}
+    else if(tab=='t21'){const d=T21.find(([k,l])=>l.toLowerCase()==L);if(!d)return;PH.forEach((p,i)=>{const v=parseFloat(cell(r,i));cfg.t[p][d[0]]=isFinite(v)?Math.max(0,v):0});n++}
     else if(tab=='t22'){const d=T22.find(([k,l])=>l.toLowerCase()==L);if(!d)return;PH.forEach((p,i)=>cfg.o[p][d[0]]=yes(cell(r,i)));n++}
     else if(tab=='t24'){let mm;if(L=='enable'){PH.forEach((p,i)=>cfg.o[p].en=yes(cell(r,i)));n++;str=true}
       else if(mm=L.match(/^ring ([1-4])$/)){PH.forEach((p,i)=>cfg.rg[+mm[1]-1][p]=yes(cell(r,i)));n++;str=true}
@@ -671,8 +732,8 @@ if(TABS.some(([k])=>'#'+k==location.hash))tab=location.hash.slice(1);
 fresh();renderSheet();document.getElementById('pdesc').textContent=PRESETS[0][1];fit();
 for(let i=0;i<1400;i++)tick(0.1);
 status();chart();
-if(location.hash.startsWith('#selftest')){const pi=+location.hash.slice(9)||0;if(pi){cfg=PRESETS[pi][2](baseCfg());fresh()}for(let i=0;i<6000;i++)tick(0.1);
-  document.title='SELFTEST '+JSON.stringify({t:S.t,stats:S.stats,groups:ST.groups,issues:ST.issues,info:ST.info,log:S.log.slice(0,14)})}
+if(location.hash.startsWith('#selftest')){const pi=+location.hash.slice(9)||0;cfg=PRESETS[pi][2](baseCfg());fresh();for(let i=0;i<300;i++)tick(0.1);const early=S.log.slice().reverse();for(let i=0;i<5700;i++)tick(0.1);
+  document.title='SELFTEST '+JSON.stringify({early,t:S.t,stats:S.stats,groups:ST.groups,issues:ST.issues,info:ST.info,log:S.log.slice(0,14)})}
 requestAnimationFrame(frame);
 }
 </script>
