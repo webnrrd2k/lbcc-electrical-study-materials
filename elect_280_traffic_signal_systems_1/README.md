@@ -39,6 +39,15 @@ Study guides and flashcards for ELECT 280. The class covers reading Caltrans tra
 
 ---
 
+## Controller timing (Module 16)
+
+- **[Controller Timing Study Guide (PDF)](controller_timing/controller_timing_study_guide.pdf)**: 11 printable pages with a notes column: flowcharts of a phase's life and of a car on a loop, sheets 2.1, 2.2 and 4.1 row by row, gap reduction (Reduce/10), the ring and barrier, and self-check questions, all worked on Long Beach Blvd & Indianapolis Ave.
+- **[Signal Timing Simulator](https://webnrrd2k.github.io/lbcc-electrical-study-materials/elect_280_traffic_signal_systems_1/controller_timing/signal_timing_simulator.html)**: fill in sheets 2.1–2.5 and 4.1 as editable grids and watch a simulated intersection respond, with live phase timers, a ring strip chart, and checks that flag ring and concurrency mistakes.
+
+More in the [controller timing folder](controller_timing/).
+
+---
+
 ## Flashcards
 
 Study any deck on its page, on the [flashcard study page](https://webnrrd2k.github.io/lbcc-electrical-study-materials/flashcards/) (shuffle, flip, mark what you know), or download it for Anki, Quizlet or Emacs org-drill.
@@ -83,6 +92,7 @@ elect_280_traffic_signal_systems_1/
 ├── elect_280_study_guide.pdf      (17-page guide, topic by topic)
 ├── elect_280_study_guide.md       (same content, readable on GitHub)
 ├── images/                        (ring diagram and 332 cabinet drawings, with SVG sources)
+├── controller_timing/             (Module 16 study guide and signal timing simulator)
 └── flashcards/
     ├── concepts/                  (103 cards)
     ├── caltrans_legend_symbols/   (71 cards)

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Timing Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: a bench-test rig, clear and exact
+   IDEA a controller cabinet on the bench: the intersection on one side, the 2070 front-panel status on the other, timing sheets below
+   PICTURE the live intersection (loops light up, heads change, cars queue) with the ring timing strip chart under it
+   COLOUR white bench, asphalt grey, signal red/amber/green as the only strong colours, one blue for calls
+   TYPE Figtree 800 + Figtree, IBM Plex Mono for timers
+   LAYOUT laptop: intersection + status side by side, chart full width, sheets full width; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101317);--ink:light-dark(#14171c,#e8ebef);--mute:light-dark(#5b6370,#9aa3b0);--line:light-dark(#d5d9df,#2c323b);--panel:light-dark(#f2f4f6,#181c22);--grn:#17a34a;--yel:#f0b000;--red:#e03131;--blu:#2f6bff;--asph:#3a3f46}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:18px max(3vw,16px)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;padding-bottom:4px}
+h1{font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:2px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+#cv{width:100%;aspect-ratio:820/400;display:block;border-radius:8px;background:#7c9a6c}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select{font:inherit;font-size:15px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-offset:1px}
+button.on{background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.clock{font-size:22px;font-weight:600;margin-left:auto}
+.now{font-size:17px;font-weight:700;margin:0 0 6px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:3px 5px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{font-weight:600;color:var(--mute);font-size:13px}
+.st td.n{text-align:right}
+.chip{display:inline-block;min-width:30px;text-align:center;border-radius:5px;font-weight:700;font-size:13px;padding:1px 4px;color:#fff;background:#6b7280}
+.chip.G{background:var(--grn)}.chip.Y{background:var(--yel);color:#111}.chip.C{background:var(--red)}.chip.R{background:#9aa1ab}.chip.X{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+.why{font-size:13px;color:var(--mute)}
+.calls b{display:inline-block;width:18px;text-align:center;border-radius:4px;font-size:12px;margin-right:2px}
+.calls .v{background:var(--ink);color:var(--bg)}.calls .p{background:var(--blu);color:#fff}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;font-size:14px}
+.sl input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.peds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.log{font-size:13px;max-height:150px;overflow:auto;margin:0;padding:0;list-style:none}
+.log li{padding:1px 0;border-bottom:1px dotted var(--line)}
+.fig{position:relative;height:390px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.scroll{overflow-x:auto}
+.sheet{border-collapse:collapse;width:auto;min-width:100%}
+.sheet th,.sheet td{border:1px solid var(--line);padding:0;text-align:center;font-size:14px}
+.sheet th{padding:4px 6px;background:var(--panel);color:var(--ink);white-space:nowrap}
+.sheet th.rl{text-align:left;position:sticky;left:0;z-index:1}
+.sheet td input[type=text]{width:58px;border:0;background:transparent;color:var(--ink);font:15px "IBM Plex Mono",monospace;text-align:center;padding:7px 2px;min-height:36px}
+.sheet td input[type=text]:focus{background:color-mix(in srgb,var(--blu) 12%,transparent)}
+.sheet td.off{background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--line) 70%,transparent) 6px 7px)}
+.x{appearance:none;-webkit-appearance:none;width:36px;height:34px;margin:0 auto;cursor:pointer;display:block;background:transparent;border:0}
+.x:checked{background:linear-gradient(45deg,transparent 44%,var(--ink) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--ink) 44% 56%,transparent 56%);background-size:20px 20px;background-repeat:no-repeat;background-position:center}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.sh{font-size:15px;margin:4px 0 6px}
+.sheet td.diag{background:var(--ink);opacity:.85}
+.sheet td.same{background:color-mix(in srgb,var(--line) 80%,transparent)}
+.sheet td.mis{background:color-mix(in srgb,var(--yel) 35%,transparent)}
+.chk{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.chk ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+.chk li{margin:3px 0}
+.chk li.bad{color:var(--red);font-weight:600}
+.chk li.ok{color:var(--grn);font-weight:600}
+.rb{width:auto;margin-top:6px}
+.rb th,.rb td{border:1px solid var(--line);padding:5px 12px;font-size:14px;text-align:center}
+.rb td{font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.try li{margin:4px 0}
+textarea{width:100%;min-height:110px;font:13px "IBM Plex Mono",monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+details summary{cursor:pointer;font-weight:600}
+.delay td.n{text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.clock{margin-left:0}.fig{height:340px}th,td{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+  <div>
+    <h1>Signal timing simulator</h1>
+    <p class="sub">Long Beach Blvd &amp; Indianapolis Ave · actuated, dual-ring · edit the timing sheets below (2.1–2.5, 4.1) and watch the intersection respond</p>
+  </div>
+</header>
+
+<div class="top">
+  <div class="card">
+    <canvas id="cv" aria-label="Simulated intersection with lanes, loop detectors, signal heads, cars and pedestrians"></canvas>
+    <div class="bar">
+      <button id="run" class="on" aria-pressed="true">Pause</button>
+      <button id="step">Step 1 s</button>
+      <span class="seg" id="spd"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="5" class="on">5×</button><button data-s="10">10×</button></span>
+      <button id="reset">Restart</button>
+      <span class="clock mono" id="clock">0.0 s</span>
+    </div>
+    <p class="hint">Click a lane to drop a car there. Loops light blue when occupied. A ped dot outlined in red was still in the crosswalk when its phase went yellow.</p>
+  </div>
+
+  <div class="card">
+    <p class="now" id="now">Starting</p>
+    <table class="st" id="st"><thead><tr><th>Ph</th><th>Int</th><th class="n">Min</th><th class="n">Gap</th><th class="n">Max</th><th>Ped</th><th>Calls</th></tr></thead><tbody></tbody></table>
+    <div id="whys" style="margin-top:6px"></div>
+    <h2 style="margin-top:12px;font-size:16px">Traffic</h2>
+    <div class="sl" id="vols"></div>
+    <div class="peds" id="pb"></div>
+  </div>
+</div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="card">
+    <h2>Timing strip chart · last 120 s</h2>
+    <div class="fig"><canvas id="tc" aria-label="Ring timing diagram, phase calls and detector actuations over the last 120 seconds"></canvas></div>
+    <div class="legend"><span><i style="background:var(--grn)"></i>green</span><span><i style="background:var(--yel)"></i>yellow</span><span><i style="background:var(--red)"></i>red clearance</span><span><i style="background:var(--ink)"></i>vehicle call</span><span><i style="background:var(--blu)"></i>ped call / loop occupied</span><span>G = gap out · M = max out</span></div>
+  </div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+      <h2 style="margin:0">Controller database (the timing sheets)</h2>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px">Preset
+        <select id="preset"></select></label>
+    </div>
+    <p class="hint" id="pdesc"></p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="sheet"></div><div id="checks"></div>
+    <p class="hint" id="shint"></p>
+    <div class="bar">
+      <button id="copy">Copy this sheet (paste into a spreadsheet)</button>
+      <span class="hint" id="copymsg" style="margin:0"></span>
+    </div>
+    <details style="margin-top:8px"><summary>Paste values from a spreadsheet</summary>
+      <p class="hint">Copy a block from your spreadsheet in the same layout as the Copy button produces (row names in the first column, one column per phase or detector), paste it here, then Apply.</p>
+      <textarea id="paste" aria-label="Paste tab-separated values"></textarea>
+      <div class="bar"><button id="apply">Apply to this sheet</button><span class="hint" id="pastemsg" style="margin:0"></span></div>
+    </details>
+  </div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="grid2">
+    <div class="card">
+      <h2>Results by movement</h2>
+      <table class="delay" id="dl"><thead><tr><th>Movement</th><th class="n">Served</th><th class="n">Avg delay</th><th class="n">Waiting</th></tr></thead><tbody></tbody></table>
+      <h2 style="margin-top:12px">Event log</h2>
+      <ul class="log mono" id="log"></ul>
+    </div>
+    <div class="card try">
+      <h2>Experiments to try</h2>
+      <ol>
+        <li><b>Watch a gap out.</b> Set traffic on Indianapolis low. Follow Ø3 in the status panel: Min counts down, Gap refills each time a car crosses 3J6U/3J6L, and the log says <i>GAP OUT</i> when Gap hits 0.</li>
+        <li><b>Force max outs.</b> Push Long Beach Blvd to 1600 veh/h. Ø2/Ø6 now end with <i>M</i> on the strip chart. Then raise Max 1 and see the cycle stretch.</li>
+        <li><b>Gap reduction.</b> Pick the <i>Gap reduction on Ø2/Ø6</i> preset and watch the Gap column's allowed value shrink once a side-street car is waiting. Try Reduce/10 = 0 vs 0.5.</li>
+        <li><b>The Ø8 mistake.</b> Pick <i>Ø3 loops left on Ø8</i>. Northbound cars pile up and are never served, because Ø8 is not enabled. Fix Call Phase on detectors 22, 23, 26.</li>
+        <li><b>Locking matters.</b> Pick <i>Non-locking advance loops, no recall</i> and drop Long Beach Blvd to about 150 veh/h. A main-street car that crosses the 345' loop on red is forgotten: it waits at the stop line with no V in the status panel until another car happens to cross a loop. Compare the delay table with the first preset.</li>
+        <li><b>Ped clearance.</b> Set Ped Clr for Ø3 to 12 and press 3P a few times. Slow walkers get caught (red outline) because 80 ft ÷ 3.5 ft/s needs about 23 s.</li>
+        <li><b>Rings and barriers (2.4 / 2.5).</b> Pick <i>Standard 8-phase side street</i>: Indianapolis NB and SB now run together on Ø4 + Ø8. Open the 2.3/2.4 and 2.5 tabs to see what changed, and compare the delay table with split phasing.</li>
+        <li><b>A concurrency typo.</b> Pick <i>Concurrency typo</i>. The 2.5 tab shows an amber cell and a red check message, and the strip chart shows Ø1 and Ø5 no longer running together. Fix the missing X.</li>
+        <li><b>Lead or lag.</b> Pick <i>Lagging Ø1 left</i>: only the 2.3 sequence changed, yet Ø2 now starts with Ø5 and Ø1 follows with Ø6.</li>
+        <li><b>Fixed time.</b> Pick <i>Max recall everywhere</i>. Every phase runs to Max regardless of traffic: compare the delay table with actuated operation.</li>
+      </ol>
+      <p class="hint">Simplified model: no coordination, overlaps, preemption, unit minimum yellow, CBR or variable initial. Left turns are protected-only; right turns aren't modelled. Rings and concurrency are fully editable; barrier groups are worked out from 2.5. Detector layout follows your plan sheet; timing values are samples.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+// ---------- data ----------
+const PH=[1,2,3,4,5,6,7,8];
+const T21=[['min','Min Grn','s'],['pass','Pass/10','s'],['max','Max 1','s'],['yel','Yel/10','s'],['red','Red/10','s'],['walk','Walk','s'],['pclr','Ped Clr','s'],['tbr','TBR','s'],['ttr','TTR','s'],['rdc','Reduce/10','s'],['mgap','Min Gp/10','s']];
+const T22=[['minR','Min Veh Recall'],['maxR','Max Veh Recall'],['pedR','Ped Recall'],['dual','Dual Entry'],['lock','Detector Lock']];
+const T41=[['cp','Call Phase','n'],['call','Call','b'],['pass','Passage','b'],['ylock','Yellow Lock','b'],['rlock','Red Lock','b'],['delay','Delay','s'],['ext','Extend','s']];
+const HEADS=[['EBL','EB left (Long Beach)'],['EBT','EB through (Long Beach)'],['WBL','WB left (Long Beach)'],['WBT','WB through (Long Beach)'],['NB','NB Indianapolis'],['SB','SB Indianapolis']];
+// detectors present on the plan: zones are [lane, near, far] in feet upstream of the stop line
+const DETS=[
+ {n:1,nm:'1I1U',z:[['WBL',0,40]]},{n:2,nm:'2I2U',z:[['EB1',339,345]]},{n:3,nm:'2I2L',z:[['EB2',339,345]]},{n:4,nm:'2I3U',z:[['EB3',339,345]]},
+ {n:8,nm:'4I6U',z:[['SB1',79,85]]},{n:12,nm:'4I8U+L',z:[['SB1',0,40],['SB2',0,40]]},{n:13,nm:'1I9U',z:[['WBL',74,80]]},{n:15,nm:'5J1U',z:[['EBL',0,40]]},
+ {n:16,nm:'6J2U',z:[['WB1',339,345]]},{n:17,nm:'6J2L',z:[['WB2',339,345]]},{n:18,nm:'6J3U',z:[['WB3',339,345]]},
+ {n:22,nm:'3J6U',z:[['NB1',81,87]]},{n:23,nm:'3J6L',z:[['NB2',81,87]]},{n:26,nm:'3J8U+L',z:[['NB1',0,40],['NB2',0,40]]},{n:27,nm:'5J9U',z:[['EBL',74,80]]}];
+const DEFPH={1:1,2:2,3:2,4:2,8:4,12:4,13:1,15:5,16:6,17:6,18:6,22:3,23:3,26:3,27:5};
+const ADV=[2,3,4,8,16,17,18,22,23];
+const mat=()=>Object.fromEntries(PH.map(p=>[p,Object.fromEntries(PH.map(q=>[q,false]))]));
+
+function baseCfg(){
+  const t={},o={},d={};
+  const v={min:[5,10,7,7,5,10,0,0],pass:[2,3,2.5,2.5,2,3,0,0],max:[15,40,25,25,15,40,0,0],yel:[3,4.1,3.7,3.7,3,4.1,0,0],red:[1,1,1,1,1,1,0,0],walk:[0,7,7,7,0,7,0,0],pclr:[0,18,23,23,0,18,0,0]};
+  PH.forEach((p,i)=>{t[p]={};T21.forEach(([k])=>t[p][k]=v[k]?v[k][i]:0);
+    o[p]={en:p<=6,minR:p==2||p==6,maxR:false,pedR:false,dual:p==2||p==6,lock:false};});
+  DETS.forEach(x=>d[x.n]={cp:DEFPH[x.n],call:true,pass:true,ylock:ADV.includes(x.n),rlock:false,delay:0,ext:0});
+  const rg=[0,1,2,3].map(()=>Object.fromEntries(PH.map(p=>[p,false])));
+  [1,2,3,4].forEach(p=>rg[0][p]=true);[5,6].forEach(p=>rg[1][p]=true);
+  const cc=mat();[[1,5],[1,6],[2,5],[2,6]].forEach(([a,b])=>{cc[a][b]=cc[b][a]=true});
+  return {t,o,d,rg,cc,seq:['1,2,3,4','5,6','',''],hd:{EBL:5,EBT:2,WBL:1,WBT:6,NB:3,SB:4}};
+}
+const PRESETS=[
+ ['Example sheet (study guide values)','The sample timing from the study guide. 2.4: phases 1–6, Ring 1 = 1–4, Ring 2 = 5–6. 2.5: 1/2 with 5/6; 3 and 4 run alone (split phase).',c=>c],
+ ['No main-street recall','Min Veh Recall removed from Ø2/Ø6. With light traffic the signal rests wherever it last served, sometimes on the side street.',c=>{c.o[2].minR=c.o[6].minR=false;return c}],
+ ['Gap reduction on Ø2/Ø6','Pass 4.0, TBR 10, TTR 15, Reduce/10 0.5, Min Gap 1.5 on the main-street through phases.',c=>{[2,6].forEach(p=>Object.assign(c.t[p],{pass:4,tbr:10,ttr:15,rdc:0.5,mgap:1.5}));return c}],
+ ['Ø3 loops left on Ø8 (common mistake)','Detectors 22, 23 and 26 keep the default slot-map phase (8). Ø8 is not enabled, so northbound demand is never seen.',c=>{[22,23,26].forEach(n=>c.d[n].cp=8);return c}],
+ ['Non-locking advance loops, no recall','All loops non-locking and no recall on Ø2/Ø6: a car that crosses the 345 ft loop on red is forgotten.',c=>{Object.values(c.d).forEach(x=>{x.ylock=false;x.rlock=false});c.o[2].minR=c.o[6].minR=false;return c}],
+ ['Max recall everywhere (fixed time)','Max Veh Recall on all six phases: every phase times to Max 1 every cycle, like a pre-timed signal.',c=>{[1,2,3,4,5,6].forEach(p=>c.o[p].maxR=true);return c}],
+ ['Right-turn-lane delay on Ø4 stop line','Detector 12 has a 6 s Delay, so a car must wait 6 s on red before it calls Ø4. Short visits (right on red) don\'t bring up the side street.',c=>{c.d[12].delay=6;return c}],
+ ['Standard 8-phase side street (NB on Ø8)','What if Indianapolis ran both directions together? Ø3 disabled; NB heads and loops 22/23/26 moved to Ø8 (their default slot-map phase); 2.4 Ring 1 = 1,2,4 and Ring 2 = 5,6,8; 2.5 adds 4 with 8. Only safe if the side street has no conflicting lefts. Compare the delay table with split phasing.',c=>{
+   c.o[3].en=false;c.o[8].en=true;c.rg[0][3]=false;c.rg[1][8]=true;c.cc[4][8]=c.cc[8][4]=true;c.seq=['1,2,4','5,6,8','',''];c.hd.NB=8;[22,23,26].forEach(n=>c.d[n].cp=8);c.t[8]={...c.t[3]};return c}],
+ ['Lagging Ø1 left (2.3 Ring 1 = 2,1,3,4)','Only the sequence changes: Ø2 now leads and Ø1 lags, so Ø2 runs with Ø5 first, then Ø1 runs with Ø6. Phase numbers don\'t set the order; the 2.3 sequence does.',c=>{c.seq[0]='2,1,3,4';return c}],
+ ['Concurrency typo (row 5 missing Ø1)','Row 1 lists Ø5 but row 5 doesn\'t list Ø1. Concurrency must be mutual, so 1 and 5 are treated as conflicting: the lefts can no longer run together. See the 2.5 check messages.',c=>{c.cc[5][1]=false;return c}],
+ ['Caltrans default 2.4/2.5 left unchanged','The pre-printed sheet: all 8 phases enabled, Ring 2 = 5–8, and 3/4 concurrent with 7/8. Ø7/Ø8 have no heads or loops here, so the checks list what that leaves dangling.',c=>{
+   PH.forEach(p=>c.o[p].en=true);[7,8].forEach(p=>c.rg[1][p]=true);[[3,7],[3,8],[4,7],[4,8]].forEach(([a,b])=>{c.cc[a][b]=c.cc[b][a]=true});c.seq=['1,2,3,4','5,6,7,8','',''];return c}]];
+
+let cfg=baseCfg();
+const VOL={main:900,left:120,side:250,ped:12};
+
+// ---------- structure derived from 2.3 / 2.4 / 2.5 ----------
+let ST;
+function rebuild(){
+  const ringOf={},issues=[],info=[];
+  PH.forEach(p=>{const rs=[0,1,2,3].filter(r=>cfg.rg[r][p]);
+    if(cfg.o[p].en){if(!rs.length)issues.push(`Ø${p} is enabled but not assigned to a ring, so it can never run (2.4).`);
+      else{ringOf[p]=rs[0];if(rs.length>1)issues.push(`Ø${p} is marked in ${rs.length} rings; a phase belongs to exactly one. Using Ring ${rs[0]+1} (2.4).`)}}
+    else if(rs.length)issues.push(`Ø${p} is marked in Ring ${rs[0]+1} but not enabled, so it is ignored (2.4).`)});
+  const en=p=>ringOf[p]!=null;
+  const conc=(p,q)=>p!=q&&en(p)&&en(q)&&ringOf[p]!=ringOf[q]&&cfg.cc[p][q]&&cfg.cc[q][p];
+  for(const p of PH)for(const q of PH){if(q<=p)continue;const a=cfg.cc[p][q],b=cfg.cc[q][p];if(!a&&!b)continue;
+    if(a!=b)issues.push(`Row Ø${a?p:q} lists Ø${a?q:p}, but row Ø${a?q:p} doesn't list Ø${a?p:q}. Concurrency must be mutual, so they are treated as conflicting (2.5).`);
+    else if(!en(p)||!en(q))issues.push(`Ø${p} and Ø${q} are marked concurrent, but Ø${!en(p)?p:q} isn't an enabled phase in a ring (2.5).`);
+    else if(ringOf[p]==ringOf[q])issues.push(`Ø${p} and Ø${q} are both in Ring ${ringOf[p]+1}. Phases in the same ring always conflict, so this X is ignored (2.5).`)}
+  // sequences (2.3)
+  const seq=[0,1,2,3].map(r=>{const out=[];String(cfg.seq[r]||'').split(/[^0-9]+/).filter(Boolean).map(Number).forEach(p=>{
+      if(!PH.includes(p))return;if(ringOf[p]!==r){issues.push(`2.3 Ring ${r+1} lists Ø${p}, which isn't an enabled Ring ${r+1} phase; skipped.`);return}if(!out.includes(p))out.push(p)});
+    PH.filter(p=>ringOf[p]===r&&!out.includes(p)).forEach(p=>{info.push(`Ø${p} is in Ring ${r+1} but missing from the 2.3 sequence; added at the end.`);out.push(p)});return out});
+  if(!seq[0].length)issues.push('Ring 1 has no phases. The controller always expects Ring 1 to have phases.');
+  // barrier groups = connected sets of concurrent phases, ordered by Ring 1's sequence
+  const gOf={},groups=[];
+  [...seq[0],...seq[1],...seq[2],...seq[3]].forEach(p=>{if(gOf[p]!=null)return;const g=groups.length,stack=[p],mem=[];gOf[p]=g;
+    while(stack.length){const a=stack.pop();mem.push(a);PH.forEach(b=>{if(gOf[b]==null&&conc(a,b)){gOf[b]=g;stack.push(b)}})}groups.push(mem.sort((a,b)=>a-b))});
+  groups.forEach(G=>{for(const p of G)for(const q of G)if(p<q&&ringOf[p]!=ringOf[q]&&!conc(p,q))info.push(`Ø${p} and Ø${q} share a barrier group but aren't concurrent (a restricted pair). The controller holds one in red until the other ends.`);
+    if(G.length==1)info.push(`Ø${G[0]} has no concurrent phases, so it runs alone with every other ring resting in red (like split phasing).`)});
+  HEADS.forEach(([h,l])=>{const p=cfg.hd[h];if(!en(p))issues.push(`${l} heads are wired to Ø${p||0}, which isn't an enabled phase, so they will stay red (heads).`)});
+  DETS.forEach(x=>{const p=cfg.d[x.n].cp;if(p&&!en(p))issues.push(`Det ${x.n} (${x.nm}) calls Ø${p}, which isn't enabled, so its cars are never seen (4.1).`)});
+  PH.forEach(p=>{if(en(p)&&!HEADS.some(([h])=>cfg.hd[h]==p))info.push(`Ø${p} is enabled but no signal heads are wired to it.`)});
+  ST={ringOf,en,conc,seq,gOf,groups,issues,info};
+}
+
+// ---------- geometry (feet; x east, y south) ----------
+const LANES={};
+function lane(id,hd,kind,P0,D,stopS,sStart,v0,turn){LANES[id]={id,hd,kind,P0,D,stopS,sStart,v0,turn,cars:[],pend:0}}
+const ML=420,SLN=200;
+[['EBL',5,'L'],['EB1',15,'T'],['EB2',25,'T'],['EB3',35,'T']].forEach(([id,y,k])=>lane(id,k=='L'?'EBL':'EBT',k,[-34-ML,y],[1,0],ML,k=='L'?ML-180:0,k=='L'?30:51,k=='L'?{S:[-34,5],C:[6,5],E:[6,-50]}:null));
+[['WBL',-5,'L'],['WB1',-15,'T'],['WB2',-25,'T'],['WB3',-35,'T']].forEach(([id,y,k])=>lane(id,k=='L'?'WBL':'WBT',k,[34+ML,y],[-1,0],ML,k=='L'?ML-180:0,k=='L'?30:51,k=='L'?{S:[34,-5],C:[-6,-5],E:[-6,50]}:null));
+[['NB1',6],['NB2',18]].forEach(([id,x])=>lane(id,'NB','T',[x,50+SLN],[0,-1],SLN,0,44,null));
+[['SB1',-6],['SB2',-18]].forEach(([id,x])=>lane(id,'SB','T',[x,-50-SLN],[0,1],SLN,0,44,null));
+const MOVES=[['EB through','EBT',['EB1','EB2','EB3']],['WB through','WBT',['WB1','WB2','WB3']],['EB left','EBL',['EBL']],['WB left','WBL',['WBL']],['Indianapolis NB','NB',['NB1','NB2']],['Indianapolis SB','SB',['SB1','SB2']]];
+const XW=[{hd:'EBT',a:[-30,45],b:[30,45]},{hd:'WBT',a:[-30,-45],b:[30,-45]},{hd:'NB',a:[29,-40],b:[29,40]},{hd:'SB',a:[-29,-40],b:[-29,40]}];
+const xph=x=>cfg.hd[x.hd];
+
+// ---------- state ----------
+let S;
+function rngf(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function fresh(){
+  rebuild();
+  const ph={};PH.forEach(p=>ph[p]={st:'R',t:0,gT:0,gap:99,maxT:0,tbrT:0,ttrT:0,lock:false,pCall:false,ped:'-',pT:0,why:'',end:''});
+  S={t:0,rnd:rngf(12345),ph,ring:[0,1,2,3].map(()=>({cur:null,next:null,pend:null,ready:false})),grp:0,crossing:false,
+     det:{},hist:[],log:[],peds:[],wait:XW.map(()=>[]),stats:{},nextCar:{},nextPed:{}};
+  DETS.forEach(x=>S.det[x.n]={occ:false,occT:0,eff:false,ext:0});
+  Object.values(LANES).forEach(L=>{L.cars=[];L.pend=0});
+  MOVES.forEach(m=>S.stats[m[0]]={n:0,d:0});
+  if(ST.groups.length){
+    const g0=ST.gOf[2]!=null?ST.gOf[2]:0;S.grp=g0;
+    const st=[];[0,1,2,3].forEach(r=>{const sq=seqIn(r,g0);const p=sq.find(q=>O(q).dual&&concActive(r,q))||sq.find(q=>concActive(r,q));if(p!=null){startGreen(r,p);st.push(p)}});
+    log('Startup: '+(st.length?st.map(p=>'Ø'+p).join(' + ')+' green':'no phases'));
+  }else log('No usable phases: check 2.4');
+}
+function log(m){S.log.unshift(S.t.toFixed(1).padStart(6)+'  '+m);if(S.log.length>60)S.log.pop()}
+
+// ---------- controller ----------
+const T=p=>cfg.t[p],O=p=>cfg.o[p];
+const en=p=>ST.en(p);
+const ringOf=p=>ST.ringOf[p];
+function presence(p){return DETS.some(x=>{const c=cfg.d[x.n];return c.cp==p&&c.call&&S.det[x.n].eff})}
+function vDem(p){if(!en(p))return false;const o=O(p);return S.ph[p].lock||o.minR||o.maxR||presence(p)}
+function pDem(p){return en(p)&&T(p).walk>0&&(S.ph[p].pCall||O(p).pedR)}
+function call(p){return vDem(p)||pDem(p)}
+function conflicts(p,q){return q!=p&&!ST.conc(p,q)}
+function conflictingCall(p){return PH.some(q=>en(q)&&conflicts(p,q)&&call(q))}
+function otherGrpCall(g){return PH.some(q=>en(q)&&ST.gOf[q]!=g&&call(q))}
+function seqIn(r,g){return ST.seq[r].filter(p=>ST.gOf[p]==g)}
+function active(r){const R=S.ring[r];return R.cur!=null}
+function concActive(r,p){return [0,1,2,3].every(r2=>r2==r||!active(r2)||ST.conc(p,S.ring[r2].cur))}
+function startGreen(r,p){
+  const P=S.ph[p];Object.assign(P,{st:'G',t:0,gT:0,gap:0,maxT:0,tbrT:0,ttrT:0,lock:false,end:''});
+  if(pDem(p)){P.ped='W';P.pT=0;P.pCall=false;startWalkers(p)}else P.ped='-';
+  Object.assign(S.ring[r],{cur:p,next:null,pend:null,ready:false});
+}
+function allowedGap(p){
+  const t=T(p),P=S.ph[p];
+  if(!(t.tbr>0)||!(t.ttr>0))return t.pass;
+  if(P.tbrT<t.tbr)return t.pass;
+  const lo=Math.min(t.mgap,t.pass),e=Math.min(P.ttrT,t.ttr);
+  if(t.rdc>0){const n=Math.max(1,Math.ceil((t.pass-lo)/t.rdc-1e-9)),step=t.ttr/n;return Math.max(lo,t.pass-t.rdc*Math.floor(e/step+1e-9))}
+  return t.pass-(t.pass-lo)*(e/t.ttr);
+}
+function timeGreen(p,dt){
+  const t=T(p),P=S.ph[p],o=O(p);
+  P.t+=dt;P.gT+=dt;P.gap+=dt;
+  const cc=conflictingCall(p);
+  if(cc){P.tbrT+=dt;if(t.tbr>0&&P.tbrT>=t.tbr)P.ttrT+=dt}else{P.tbrT=0;P.ttrT=0}
+  if(cc||o.maxR)P.maxT+=dt;else P.maxT=0;
+  if(P.ped=='W'){P.pT+=dt;if(P.pT>=t.walk){P.ped='F';P.pT=0}}
+  else if(P.ped=='F'){P.pT+=dt;if(P.pT>=t.pclr){P.ped='D'}}
+  else if(!cc&&pDem(p)){P.ped='W';P.pT=0;P.pCall=false;startWalkers(p);log('Ø'+p+' ped recycled while resting')}
+  const minDone=P.gT>=t.min,pedDone=P.ped=='-'||P.ped=='D';
+  const ag=allowedGap(p);P.ag=ag;
+  const gapped=!o.maxR&&P.gap>=ag;
+  const maxed=t.max>0&&P.maxT>=t.max;
+  P.want=minDone&&pedDone&&(gapped||maxed);
+  P.reason=gapped?'GAP OUT':'MAX OUT';
+  P.why=!minDone?'timing Min Grn':!pedDone?(P.ped=='W'?'serving Walk':'serving ped clearance'):(!gapped&&!maxed)?(o.maxR?'max recall: extending to Max 1':'extending: cars within the '+ag.toFixed(1)+' s gap'):!cc?'resting: no conflicting call':'ready to end ('+P.reason.toLowerCase()+')';
+}
+function endGreen(r,p,next){
+  const P=S.ph[p];P.st='Y';P.t=0;P.end=P.reason[0];S.ring[r].next=next;S.ring[r].ready=false;
+  log('Ø'+p+' '+P.reason+(next?' → Ø'+next:S.crossing?' → barrier':' → rest'));
+  S.peds.forEach(w=>{if(w.ph==p&&!w.done)w.caught=true});
+}
+function stepCtrl(dt){
+  // detectors
+  DETS.forEach(x=>{
+    const c=cfg.d[x.n],D=S.det[x.n];
+    const occ=x.z.some(([ln,a,b])=>{const L=LANES[ln],s1=L.stopS-b,s2=L.stopS-a;return L.cars.some(k=>k.s>=s1&&k.s-k.len<=s2)});
+    D.occ=occ;D.occT=occ?D.occT+dt:0;
+    const p=c.cp,P=p>=1&&p<=8?S.ph[p]:null,green=P&&P.st=='G';
+    if(green){ if(occ)D.ext=c.ext; else D.ext=Math.max(0,D.ext-dt); D.eff=occ||D.ext>0 }
+    else{ D.ext=0; D.eff=occ&&D.occT>=c.delay }
+    if(!P||!en(p))return;
+    if(green){ if(c.pass&&D.eff)P.gap=0 }
+    else if(D.eff&&c.call){
+      const lk=O(p).lock||(c.ylock&&P.st!='G')||(c.rlock&&(P.st=='R'||P.st=='C'));
+      if(lk)P.lock=true;
+    }
+  });
+  if(!ST.groups.length)return;
+  const g=S.grp;
+  // ring timing
+  for(let r=0;r<4;r++){
+    const R=S.ring[r],p=R.cur;if(p==null)continue;const P=S.ph[p];
+    if(P.st=='G'){
+      timeGreen(p,dt);
+      const seq=seqIn(r,g),i=seq.indexOf(p);
+      let next=null;for(let k=i+1;k<seq.length;k++)if(call(seq[k])){next=seq[k];break}
+      if(next==null&&!otherGrpCall(g)){for(let k=0;k<i;k++)if(call(seq[k])){next=seq[k];break}}
+      R.ready=false;
+      const blocking=[0,1,2,3].some(r2=>r2!=r&&S.ring[r2].pend!=null&&!ST.conc(p,S.ring[r2].pend));
+      if(P.want){ if(next!=null)endGreen(r,p,next); else if(otherGrpCall(g))R.ready=true; else if(blocking)endGreen(r,p,null) }
+    }else if(P.st=='Y'){P.t+=dt;if(P.t>=T(p).yel-1e-9){P.st='C';P.t=0}}
+    else if(P.st=='C'){P.t+=dt;if(P.t>=T(p).red-1e-9){P.st='R';P.t=0;P.ped='-';R.pend=R.next;R.next=null;R.cur=null}}
+  }
+  // start pending phases once they are compatible with what's running
+  for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur==null&&R.pend!=null&&concActive(r,R.pend)){const p=R.pend;startGreen(r,p)}}
+  // a ring resting in red may join while its barrier group is active
+  if(!S.crossing&&[0,1,2,3].some(active))for(let r=0;r<4;r++){const R=S.ring[r];if(R.cur!=null||R.pend!=null)continue;
+    const p=seqIn(r,g).find(q=>call(q)&&concActive(r,q));if(p!=null){startGreen(r,p);log('Ø'+p+' green')}}
+  // barrier
+  const act=[0,1,2,3].filter(active);
+  if(!S.crossing&&act.length&&act.every(r=>S.ph[S.ring[r].cur].st=='G'&&S.ring[r].ready)&&S.ring.every(R=>R.pend==null)){
+    S.crossing=true;act.forEach(r=>endGreen(r,S.ring[r].cur,null));
+  }
+  if(S.ring.every(R=>R.cur==null&&R.pend==null)){
+    const K=ST.groups.length,has=G=>ST.groups[G].some(call);
+    let G=null;for(let k=1;k<=K;k++){const c=(g+k)%K;if(has(c)){G=c;break}}
+    if(G!=null){
+      if(G!=g)log('Barrier crossed → group '+ST.groups[G].map(p=>'Ø'+p).join(' '));
+      S.grp=G;S.crossing=false;
+      const started=[];
+      [0,1,2,3].forEach(r=>{const p=seqIn(r,G).find(call);if(p==null)return;if(concActive(r,p)){startGreen(r,p);started.push(p)}else S.ring[r].pend=p});
+      [0,1,2,3].forEach(r=>{if(active(r)||S.ring[r].pend!=null||!started.length)return;const p=seqIn(r,G).find(q=>O(q).dual&&concActive(r,q));if(p!=null){startGreen(r,p);started.push(p)}});
+      if(started.length)log(started.map(p=>'Ø'+p).join(' + ')+' green');
+    }
+  }
+}
+
+// ---------- traffic ----------
+function laneRate(L){const k=L.id;if(k.endsWith('L'))return VOL.left;if(k.startsWith('EB')||k.startsWith('WB'))return VOL.main/3;return VOL.side/2}
+function sigFor(L){const p=cfg.hd[L.hd];return p>=1&&p<=8&&en(p)?S.ph[p].st:'R'}
+function spawn(L){
+  const first=L.cars[L.cars.length-1];const s0=L.sStart;
+  if(first&&first.s-first.len<s0+8)return false;
+  L.cars.push({s:s0,v:Math.min(L.v0,first?first.v:L.v0),len:15+S.rnd()*4,t0:S.t,go:false,hue:Math.floor(S.rnd()*6)});return true;
+}
+function stepTraffic(dt){
+  Object.values(LANES).forEach(L=>{
+    const rate=laneRate(L)/3600;
+    if(S.nextCar[L.id]==null)S.nextCar[L.id]=S.t+(-Math.log(1-S.rnd())/Math.max(rate,1e-6));
+    while(S.t>=S.nextCar[L.id]){L.pend++;S.nextCar[L.id]+=-Math.log(1-S.rnd())/Math.max(rate,1e-6)}
+    while(L.pend>0&&spawn(L))L.pend--;
+    const st=sigFor(L);
+    for(let i=0;i<L.cars.length;i++){
+      const c=L.cars[i],ahead=L.cars[i-1];
+      const v0=(L.kind=='L'&&c.s>L.stopS-20)?22:L.v0;
+      let lim=v0;
+      if(ahead){const d=ahead.s-ahead.len-6-c.s-c.v*0.9;lim=Math.min(lim,Math.sqrt(Math.max(0,2*10*d)))}
+      const dStop=L.stopS-c.s;
+      if(st=='G'){c.go=false;c.dec=false}
+      if(dStop>-1){
+        if(st=='Y'&&!c.dec){c.dec=true;c.go=c.v*c.v/(2*10)>dStop-2}
+        if(st!='G'&&!c.go)lim=Math.min(lim,Math.sqrt(Math.max(0,2*10*(dStop-3))));
+      }
+      const v=Math.max(0,Math.min(c.v+7*dt,lim));c.v=v;c.s+=v*dt;
+    }
+    const out=L.kind=='L'?L.stopS+75:L.stopS+68+430;
+    while(L.cars.length&&L.cars[0].s>out){const c=L.cars.shift();const dist=out-L.sStart;const m=MOVES.find(m=>m[2].includes(L.id))[0];S.stats[m].n++;S.stats[m].d+=Math.max(0,(S.t-c.t0)-dist/L.v0)}
+  });
+  XW.forEach((x,i)=>{
+    const rate=VOL.ped/3600;if(S.nextPed[i]==null)S.nextPed[i]=S.t+(-Math.log(1-S.rnd())/Math.max(rate,1e-6));
+    while(S.t>=S.nextPed[i]){pushPed(i);S.nextPed[i]+=-Math.log(1-S.rnd())/Math.max(rate,1e-6)}
+  });
+  S.peds.forEach(w=>{if(!w.done){w.u+=w.sp*dt/w.L;if(w.u>=1){w.done=true;w.end=S.t}}});
+  S.peds=S.peds.filter(w=>!w.done||S.t-w.end<1.5);
+}
+function pushPed(i){const p=xph(XW[i]);if(!en(p)||T(p).walk<=0)return;S.wait[i].push({side:S.rnd()<.5?0:1,sp:3+S.rnd()*1.6});S.ph[p].pCall=true}
+function startWalkers(p){XW.forEach((x,i)=>{if(xph(x)!=p)return;const L=Math.hypot(x.b[0]-x.a[0],x.b[1]-x.a[1]);
+  S.wait[i].forEach(w=>S.peds.push({ph:p,xi:i,side:w.side,sp:w.sp,u:0,L,done:false,caught:false}));S.wait[i]=[]})}
+
+function record(){
+  S.hist.push({t:S.t,st:PH.map(p=>S.ph[p].st),end:PH.map(p=>S.ph[p].st=='Y'&&S.ph[p].t<0.11?S.ph[p].end:''),vc:PH.map(p=>vDem(p)&&S.ph[p].st!='G'),pc:PH.map(p=>pDem(p)),d:DETS.map(x=>S.det[x.n].occ)});
+  if(S.hist.length>1400)S.hist.shift();
+}
+function tick(dt){stepTraffic(dt);stepCtrl(dt);S.t=Math.round((S.t+dt)*10)/10;record()}
+
+// ---------- drawing: intersection ----------
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const WX=410,WY=200;let sc=1,dpr=1;
+function fit(){dpr=window.devicePixelRatio||1;const w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;sc=Math.min(w/(2*WX),h/(2*WY))}
+const ro1=new ResizeObserver(fit);ro1.observe(cv);
+const X=x=>(x+WX)*sc,Y=y=>(y+WY)*sc;
+function pos(L,s){
+  if(L.kind=='L'&&s>L.stopS){const u=Math.min(1,(s-L.stopS)/75),{S:a,C:b,E:c}=L.turn,m=1-u;
+    const p=[m*m*a[0]+2*m*u*b[0]+u*u*c[0],m*m*a[1]+2*m*u*b[1]+u*u*c[1]];const d=[2*m*(b[0]-a[0])+2*u*(c[0]-b[0]),2*m*(b[1]-a[1])+2*u*(c[1]-b[1])];return [p,Math.atan2(d[1],d[0])]}
+  return [[L.P0[0]+L.D[0]*s,L.P0[1]+L.D[1]*s],Math.atan2(L.D[1],L.D[0])];
+}
+const CARC=['#f2f2f2','#2b6cb0','#c53030','#1a1a1a','#d69e2e','#718096'];
+function head(x,y,st,arrow,p){
+  const r=3.2*sc*3;cx.fillStyle='#111';cx.beginPath();cx.roundRect(X(x)-r*1.3,Y(y)-r*1.3,r*2.6,r*2.6,3);cx.fill();
+  const col=st=='G'?'#22c55e':st=='Y'?'#facc15':'#ef4444';cx.fillStyle=col;
+  if(arrow){cx.save();cx.translate(X(x),Y(y));cx.font=`700 ${Math.max(9,r*1.9)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('←',0,0);cx.restore()}
+  else{cx.beginPath();cx.arc(X(x),Y(y),r*.85,0,7);cx.fill()}
+  cx.fillStyle='#fff';cx.font=`700 ${Math.max(9,r*1.1)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Ø'+p,X(x),Y(y)+r*2.1);
+}
+function draw(){
+  const w=cv.width,h=cv.height;cx.setTransform(dpr,0,0,dpr,0,0);
+  cx.fillStyle='#86a476';cx.fillRect(0,0,w,h);
+  cx.fillStyle='#41464d';cx.fillRect(X(-WX),Y(-40),2*WX*sc,80*sc);cx.fillRect(X(-24),Y(-WY),48*sc,2*WY*sc);
+  cx.fillStyle='#c9c3b5';cx.fillRect(X(-WX),Y(-46),2*WX*sc,6*sc);cx.fillRect(X(-WX),Y(40),2*WX*sc,6*sc);
+  cx.fillRect(X(-30),Y(-WY),6*sc,(WY-46)*sc);cx.fillRect(X(24),Y(-WY),6*sc,(WY-46)*sc);cx.fillRect(X(-30),Y(46),6*sc,(WY-46)*sc);cx.fillRect(X(24),Y(46),6*sc,(WY-46)*sc);
+  cx.fillStyle='#41464d';cx.fillRect(X(-24),Y(-46),48*sc,92*sc);cx.fillRect(X(-30),Y(-40),60*sc,80*sc);
+  cx.strokeStyle='#e9e4d8';cx.lineWidth=Math.max(1,sc*.8);cx.setLineDash([10*sc,10*sc]);
+  [10,20,30,-10,-20,-30].forEach(y=>{cx.beginPath();cx.moveTo(X(-WX),Y(y));cx.lineTo(X(-34),Y(y));cx.moveTo(X(34),Y(y));cx.lineTo(X(WX),Y(y));cx.stroke()});
+  [12,-12].forEach(x=>{cx.beginPath();cx.moveTo(X(x),Y(-WY));cx.lineTo(X(x),Y(-50));cx.moveTo(X(x),Y(50));cx.lineTo(X(x),Y(WY));cx.stroke()});
+  cx.setLineDash([]);cx.strokeStyle='#f0c419';cx.lineWidth=Math.max(1.5,sc*1.2);
+  [[-WX,-34],[34,WX]].forEach(([a,b])=>{cx.beginPath();cx.moveTo(X(a),Y(0));cx.lineTo(X(b),Y(0));cx.stroke()});
+  [[-WY,-50],[50,WY]].forEach(([a,b])=>{cx.beginPath();cx.moveTo(X(0),Y(a));cx.lineTo(X(0),Y(b));cx.stroke()});
+  cx.fillStyle='#f4f1ea';
+  cx.fillRect(X(-35),Y(0),2*sc,40*sc);cx.fillRect(X(33),Y(-40),2*sc,40*sc);cx.fillRect(X(0),Y(49),24*sc,2*sc);cx.fillRect(X(-24),Y(-51),24*sc,2*sc);
+  cx.fillStyle='rgba(244,241,234,.75)';
+  for(let x=-22;x<22;x+=5){cx.fillRect(X(x),Y(41),2.5*sc,8*sc);cx.fillRect(X(x),Y(-49),2.5*sc,8*sc)}
+  for(let y=-38;y<38;y+=5){cx.fillRect(X(25),Y(y),8*sc,2.5*sc);cx.fillRect(X(-33),Y(y),8*sc,2.5*sc)}
+  DETS.forEach(x=>{const D=S.det[x.n];x.z.forEach(([ln,a,b])=>{const L=LANES[ln];
+    const [p1]=pos(L,L.stopS-b),[p2]=pos(L,L.stopS-a);const hz=L.D[1]==0,wd=hz?7:8;
+    const x0=Math.min(p1[0],p2[0]),y0=Math.min(p1[1],p2[1]);const ww=hz?Math.abs(p2[0]-p1[0]):wd,hh=hz?wd:Math.abs(p2[1]-p1[1]);
+    const rx=hz?x0:x0-wd/2,ry=hz?y0-wd/2:y0;
+    cx.fillStyle=D.occ?'rgba(70,140,255,.75)':'rgba(0,0,0,0)';cx.strokeStyle=D.occ?'#9cc2ff':'rgba(255,255,255,.55)';cx.lineWidth=1;
+    cx.beginPath();cx.rect(X(rx),Y(ry),ww*sc,hh*sc);cx.fill();cx.stroke();});
+    const [ln,a,b]=x.z[0],L=LANES[ln],[pp]=pos(L,L.stopS-(a+b)/2);
+    cx.fillStyle='#fff';cx.font=`600 ${Math.max(9,7.5*sc*1.4)}px Figtree,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';
+    if(a>60||x.n==1||x.n==15||x.n==12||x.n==26){cx.save();cx.globalAlpha=.9;cx.fillText(String(x.n),X(pp[0]+(L.D[1]==0?0:(L.P0[0]>0?14:-14))),Y(pp[1])-(L.D[1]==0?9*sc:0));cx.restore()}
+  });
+  Object.values(LANES).forEach(L=>L.cars.forEach(c=>{const [p,a]=pos(L,c.s-c.len/2);cx.save();cx.translate(X(p[0]),Y(p[1]));cx.rotate(a);
+    cx.fillStyle=CARC[c.hue];cx.beginPath();cx.roundRect(-c.len/2*sc,-3.2*sc,c.len*sc,6.4*sc,1.8*sc);cx.fill();
+    cx.fillStyle='rgba(20,30,40,.55)';cx.fillRect((c.len/2-6)*sc,-2.4*sc,2.6*sc,4.8*sc);cx.restore()}));
+  const hs=h=>{const p=cfg.hd[h];if(!(p>=1&&p<=8)||!en(p))return 'R';const s=S.ph[p].st;return s=='C'?'R':s};
+  head(-37,22,hs('EBT'),false,cfg.hd.EBT);head(-37,5,hs('EBL'),true,cfg.hd.EBL);head(37,-22,hs('WBT'),false,cfg.hd.WBT);head(37,-5,hs('WBL'),true,cfg.hd.WBL);head(12,53,hs('NB'),false,cfg.hd.NB);head(-12,-53,hs('SB'),false,cfg.hd.SB);
+  XW.forEach((x,i)=>{const p=xph(x),P=p>=1&&p<=8?S.ph[p]:null;const t=P&&P.st=='G'?P.ped:'-';
+    const col=t=='W'?'#f5f5f5':t=='F'?(Math.floor(S.t*2)%2?'#ff8c42':'#3a2a1a'):'#ff8c42';
+    [x.a,x.b].forEach(e=>{cx.fillStyle='#111';cx.fillRect(X(e[0])-5,Y(e[1])-5,10,10);cx.fillStyle=col;cx.fillRect(X(e[0])-3.5,Y(e[1])-3.5,7,7)});
+    [0,1].forEach(sd=>{const k=S.wait[i].filter(w=>w.side==sd).length;const e=sd?x.b:x.a;for(let j=0;j<k;j++){cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(X(e[0])+(j%4)*4-6,Y(e[1])+9+Math.floor(j/4)*4,2.2,0,7);cx.fill()}});
+  });
+  S.peds.forEach(w=>{const x=XW[w.xi],a=w.side?x.b:x.a,b=w.side?x.a:x.b,u=Math.min(1,w.u);
+    const px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u;cx.fillStyle='#ffe08a';cx.beginPath();cx.arc(X(px),Y(py),Math.max(2.4,1.6*sc*1.4),0,7);cx.fill();
+    if(w.caught){cx.strokeStyle='#ff3b3b';cx.lineWidth=2;cx.stroke()}});
+  cx.fillStyle='rgba(255,255,255,.92)';cx.font=`700 ${Math.max(11,13*sc*1.2)}px Figtree,sans-serif`;cx.textAlign='left';cx.textBaseline='alphabetic';
+  cx.fillText('Long Beach Blvd',X(-WX+10),Y(-52));cx.save();cx.translate(X(-36),Y(WY-10));cx.rotate(-Math.PI/2);cx.fillText('Indianapolis Ave',0,0);cx.restore();
+  cx.font=`600 ${Math.max(10,11*sc*1.2)}px Figtree,sans-serif`;cx.fillStyle='rgba(255,255,255,.85)';
+  cx.fillText('345 ft advance loops →',X(-WX+10),Y(58));cx.textAlign='right';cx.fillText('← 345 ft advance loops',X(WX-10),Y(-58));
+  cx.textAlign='left';cx.fillText('N ↑',X(WX-40),Y(-WY+20));
+}
+
+// ---------- drawing: strip chart ----------
+const tc=document.getElementById('tc'),tx=tc.getContext('2d');
+function chart(){
+  const d=window.devicePixelRatio||1,W=tc.clientWidth,H=tc.clientHeight;if(tc.width!=W*d){tc.width=W*d;tc.height=H*d}
+  tx.setTransform(d,0,0,d,0,0);tx.clearRect(0,0,W,H);
+  const css=getComputedStyle(document.body),ink=css.color,mute=css.getPropertyValue('--mute').trim()||'#888',line=css.getPropertyValue('--line').trim()||'#ccc';
+  const L=W<520?44:78,R=8,win=120,t1=S.t,t0=t1-win,xs=t=>L+(t-t0)/win*(W-L-R);
+  const enP=PH.filter(en),rings=[0,1,2,3].filter(r=>ST.seq[r].length);
+  const fixed=4+rings.length*24+8+enP.length*12+6+26;
+  const rows=[...rings.map(r=>({k:'r'+r,r,lab:'Ring '+(r+1),h:24})),{k:'gap',h:8},...enP.map(p=>({k:'c'+p,lab:'Ø'+p+' calls',h:12})),{k:'gap',h:6},...DETS.map((x,i)=>({k:'d'+i,lab:(W<520?'':'det ')+x.n,h:Math.max(5,(H-fixed)/DETS.length)}))];
+  let y=4;rows.forEach(r=>{r.y=y;y+=r.h});
+  tx.textBaseline='middle';tx.textAlign='right';
+  rows.forEach(r=>{if(!r.lab)return;tx.fillStyle=r.k[0]=='d'?mute:ink;tx.font=(r.k[0]=='d'&&r.h<10)?'10px Figtree,sans-serif':r.k[0]=='r'?'600 12px Figtree,sans-serif':'11px Figtree,sans-serif';tx.fillText(r.lab,L-6,r.y+r.h/2)});
+  const H0=S.hist;
+  const colOf=s=>s=='G'?'#17a34a':s=='Y'?'#f0b000':s=='C'?'#e03131':null;
+  const ringRows=rows.filter(q=>q.k[0]=='r');
+  for(let i=0;i<H0.length;i++){const h=H0[i];if(h.t<t0)continue;const x=xs(h.t),xw=Math.max(1,(W-L-R)/win*0.1+0.6);
+    ringRows.forEach(rw=>{const p=ST.seq[rw.r].find(p=>h.st[p-1]!='R');if(!p)return;tx.fillStyle=colOf(h.st[p-1]);tx.fillRect(x,rw.y+2,xw,rw.h-4)});
+    enP.forEach(p=>{const rw=rows.find(q=>q.k=='c'+p);if(h.vc[p-1]){tx.fillStyle=ink;tx.fillRect(x,rw.y+1,xw,rw.h/2-1)}if(h.pc[p-1]){tx.fillStyle='#2f6bff';tx.fillRect(x,rw.y+rw.h/2,xw,rw.h/2-1)}});
+    h.d.forEach((o,j)=>{if(o){const rw=rows.find(q=>q.k=='d'+j);tx.fillStyle='#2f6bff';tx.fillRect(x,rw.y+1,xw,rw.h-2)}});
+  }
+  tx.textAlign='center';tx.font='700 11px Figtree,sans-serif';
+  ringRows.forEach(rw=>{const sq=ST.seq[rw.r];let cur=null,start=0;const flush=t=>{if(cur&&xs(t)-xs(start)>16){tx.fillStyle='#fff';tx.fillText(String(cur),(xs(Math.max(start,t0))+xs(t))/2,rw.y+rw.h/2)}};
+    for(const h of H0){if(h.t<t0)continue;const p=sq.find(p=>h.st[p-1]=='G')||null;if(p!==cur){flush(h.t);cur=p;start=h.t}
+      sq.forEach(q=>{if(h.end[q-1]){tx.fillStyle='#111';tx.fillText(h.end[q-1]=='G'?'G':'M',xs(h.t)+7,rw.y+rw.h/2)}})}
+    flush(S.t)});
+  tx.strokeStyle=line;tx.lineWidth=1;tx.fillStyle=mute;tx.font='11px Figtree,sans-serif';tx.textAlign='center';
+  for(let s=Math.ceil(t0/10)*10;s<=t1;s+=10){if(s<0)continue;const x=xs(s);tx.beginPath();tx.moveTo(x,4);tx.lineTo(x,y);tx.stroke();if(W>=520||s%20==0)tx.fillText(s+'s',x,y+9)}
+}
+
+// ---------- status panel ----------
+const stb=document.querySelector('#st tbody'),nowEl=document.getElementById('now'),whys=document.getElementById('whys');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fmt(v){return v==null?'':v.toFixed(1)}
+function status(){
+  const g=PH.filter(p=>S.ph[p].st=='G');
+  const G=ST.groups[S.grp];
+  nowEl.textContent=(g.length?g.map(p=>'Ø'+p).join(' + ')+' green':'All red / clearing')+(G?' · barrier group '+G.map(p=>'Ø'+p).join(' '):'');
+  stb.innerHTML=PH.map(p=>{const P=S.ph[p],t=T(p);if(!en(p))return `<tr><td>Ø${p}</td><td><span class="chip X">off</span></td><td colspan="5" class="why">not enabled / no ring</td></tr>`;
+    const cls=P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'C':'R',lab=P.st=='G'?'G':P.st=='Y'?'Y':P.st=='C'?'RC':'R';
+    const mn=P.st=='G'?Math.max(0,t.min-P.gT):null,gp=P.st=='G'?Math.max(0,(P.ag??t.pass)-P.gap):null,mx=P.st=='G'&&t.max>0?Math.max(0,t.max-P.maxT):null;
+    const ped=P.st=='G'&&P.ped=='W'?'Walk '+Math.max(0,t.walk-P.pT).toFixed(0):P.st=='G'&&P.ped=='F'?'FDW '+Math.max(0,t.pclr-P.pT).toFixed(0):'';
+    const calls=(vDem(p)&&P.st!='G'?'<b class="v" title="vehicle call">V</b>':'')+(pDem(p)?'<b class="p" title="ped call">P</b>':'');
+    return `<tr><td>Ø${p}<span class="why"> R${ringOf(p)+1}</span></td><td><span class="chip ${cls}">${lab}</span></td><td class="n mono">${fmt(mn)}</td><td class="n mono">${gp==null?'':fmt(gp)+'<span class="why">/'+(P.ag??t.pass).toFixed(1)+'</span>'}</td><td class="n mono">${mx==null?'':(P.maxT>0?fmt(mx):'<span class="why">held</span>')}</td><td class="mono" style="font-size:13px">${ped}</td><td class="calls">${calls}</td></tr>`}).join('');
+  whys.innerHTML=[0,1,2,3].map(r=>{const R=S.ring[r];if(R.cur!=null&&S.ph[R.cur].st=='G'){const p=R.cur;const w=R.ready?'holding at the barrier for the other ring(s)':S.ph[p].why;return `<div class="why"><b style="color:var(--ink)">Ø${p}:</b> ${esc(w)}</div>`}
+    if(R.pend!=null)return `<div class="why"><b style="color:var(--ink)">Ø${R.pend}:</b> waiting in red: not concurrent with the phase running in another ring</div>`;return ''}).join('');
+  document.getElementById('clock').textContent=S.t.toFixed(1)+' s';
+  document.getElementById('log').innerHTML=S.log.slice(0,40).map(l=>`<li>${esc(l)}</li>`).join('');
+  document.querySelector('#dl tbody').innerHTML=MOVES.map(([m,hd,ls])=>{const s=S.stats[m],wq=ls.reduce((a,l)=>a+LANES[l].cars.filter(c=>c.s<LANES[l].stopS&&c.v<3).length+LANES[l].pend,0);
+    return `<tr><td>Ø${cfg.hd[hd]} ${m}</td><td class="n mono">${s.n}</td><td class="n mono">${s.n?(s.d/s.n).toFixed(1)+' s':'–'}</td><td class="n mono">${wq}</td></tr>`}).join('');
+  const pbh=XW.map((x,i)=>`<button data-i="${i}">Push ${xph(x)}P</button>`).join('');const pbe=document.getElementById('pb');if(pbe.dataset.h!==pbh){pbe.innerHTML=pbh;pbe.dataset.h=pbh}
+}
+
+// ---------- sheets ----------
+let tab='t21';
+const sheetEl=document.getElementById('sheet'),shint=document.getElementById('shint'),checksEl=document.getElementById('checks');
+const TABS=[['t21','2.1 Phase Timing'],['t22','2.2 Phase Options'],['t24','2.3 / 2.4 Rings'],['t25','2.5 Concurrency'],['t41','4.1 Vehicle Detectors']];
+const HINT={t21:'Seconds. "/10" rows are tenths on the real controller (3.6 s is stored as 36); type seconds here. Changes take effect on the next interval.',
+  t22:'Click a cell to mark an X.',
+  t24:'2.4: mark Enable, then exactly one ring per enabled phase. 2.3: the order each ring serves its phases. Signal heads: which phase drives each set of heads (the channel idea from sheet 1.4). Changing any of these restarts the controller, like loading a new database.',
+  t25:'Row = phase; mark the phases in other rings it may run with. Must be mutual (mirror across the diagonal). Grey cells are same-ring pairs, which can never be concurrent. Amber cells have no matching X in the mirror cell. Changes restart the controller.',
+  t41:'Columns are the detectors drawn on your plan sheet. Call Phase routes the loop to a phase (0 = off). Delay and Extend in seconds.'};
+const box=(s,k,p,on,lab,extra='')=>`<td${extra}><input type="checkbox" class="x" id="${s}-${k}-${p}" data-s="${s}" data-k="${k}" data-p="${p}" ${on?'checked':''} aria-label="${lab}"></td>`;
+const num=(s,k,p,v,lab,w=58)=>`<td><input type="text" inputmode="decimal" id="${s}-${k}-${p}" data-s="${s}" data-k="${k}" data-p="${p}" value="${esc(v)}" aria-label="${lab}" style="width:${w}px"></td>`;
+function structureLine(){
+  if(!ST.groups.length)return '<p class="hint">No usable phases.</p>';
+  const rings=[0,1,2,3].filter(r=>ST.seq[r].length);
+  const cells=r=>ST.groups.map(G=>{const ps=ST.seq[r].filter(p=>G.includes(p));return `<td>${ps.length?ps.map(p=>'Ø'+p).join(' → '):'<span class="why">rest</span>'}</td>`}).join('');
+  return `<div class="scroll"><table class="rb"><tr><th></th>${ST.groups.map((G,i)=>`<th>Barrier group ${i+1}</th>`).join('')}</tr>${rings.map(r=>`<tr><th>Ring ${r+1}</th>${cells(r)}</tr>`).join('')}</table></div>`;
+}
+function renderChecks(){
+  if(tab!='t24'&&tab!='t25'){checksEl.innerHTML='';return}
+  const it=ST.issues.map(m=>`<li class="bad">${esc(m)}</li>`).join('')+ST.info.map(m=>`<li>${esc(m)}</li>`).join('');
+  checksEl.innerHTML=`<div class="chk"><b>Resulting ring-and-barrier structure</b>${structureLine()}<ul>${it||'<li class="ok">No problems found.</li>'}</ul></div>`;
+}
+function renderSheet(){
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k==tab}" class="${k==tab?'on':''}" data-t="${k}">${l}</button>`).join('');
+  const phHead=lab=>'<tr><th class="rl">'+lab+'</th>'+PH.map(p=>`<th>Ø${p}</th>`).join('')+'</tr>';
+  let h='';
+  if(tab=='t21')h='<table class="sheet">'+phHead('Phase')+T21.map(([k,l])=>`<tr><th class="rl">${l}</th>`+PH.map(p=>`<td class="${en(p)?'':'off'}"><input type="text" inputmode="decimal" id="t21-${k}-${p}" data-s="t21" data-k="${k}" data-p="${p}" value="${cfg.t[p][k]}" aria-label="${l} phase ${p}"></td>`).join('')+'</tr>').join('')+'</table>';
+  if(tab=='t22')h='<table class="sheet">'+phHead('Phase')+T22.map(([k,l])=>`<tr><th class="rl">${l}</th>`+PH.map(p=>box('t22',k,p,cfg.o[p][k],`${l} phase ${p}`,en(p)?'':' class="off"')).join('')+'</tr>').join('')+'</table>';
+  if(tab=='t24'){
+    h='<h3 class="sh">2.4 Phase Enable and Rings</h3><table class="sheet">'+phHead('Phase #')+`<tr><th class="rl">Enable</th>${PH.map(p=>box('en','en',p,cfg.o[p].en,'Enable phase '+p)).join('')}</tr>`+
+      [0,1,2,3].map(r=>`<tr><th class="rl">Ring ${r+1}</th>${PH.map(p=>box('rg',r,p,cfg.rg[r][p],`Ring ${r+1} phase ${p}`,cfg.o[p].en?'':' class="off"')).join('')}</tr>`).join('')+'</table>'+
+      '<div class="grid2" style="margin-top:12px;align-items:start"><div><h3 class="sh">2.3 Phase Sequence (Set 1)</h3><table class="sheet">'+[0,1,2,3].map(r=>`<tr><th class="rl">Ring ${r+1}</th><td><input type="text" id="seq-${r}" data-s="seq" data-k="${r}" data-p="0" value="${esc(cfg.seq[r])}" aria-label="Ring ${r+1} sequence" style="width:150px;text-align:left;padding-left:8px"></td></tr>`).join('')+'</table></div>'+
+      '<div><h3 class="sh">Signal heads → phase (channel source, 1.4)</h3><table class="sheet">'+HEADS.map(([k,l])=>`<tr><th class="rl">${l}</th>${num('hd',k,0,cfg.hd[k],l+' phase',52)}</tr>`).join('')+'</table></div></div>';
+  }
+  if(tab=='t25'){
+    h='<h3 class="sh">2.5 Phase Concurrency</h3><table class="sheet cc">'+phHead('Phase #')+PH.map(p=>`<tr><th class="rl">Phase ${p}</th>`+PH.map(q=>{
+      if(p==q)return '<td class="diag"></td>';
+      const same=ringOf(p)!=null&&ringOf(p)===ringOf(q),mis=cfg.cc[p][q]!=cfg.cc[q][p];
+      return box('cc',p,q,cfg.cc[p][q],`Phase ${p} concurrent with phase ${q}`,same?' class="same"':mis?' class="mis"':'')}).join('')+'</tr>').join('')+'</table>';
+  }
+  if(tab=='t41')h='<table class="sheet"><tr><th class="rl">Det #</th>'+DETS.map(x=>`<th>${x.n}<br><span style="font-weight:400;font-size:12px">${x.nm}</span></th>`).join('')+'</tr>'+T41.map(([k,l,ty])=>`<tr><th class="rl">${l}</th>`+DETS.map(x=>ty=='b'?box('t41',k,x.n,cfg.d[x.n][k],`${l} detector ${x.n}`):num('t41',k,x.n,cfg.d[x.n][k],`${l} detector ${x.n}`,52)).join('')+'</tr>').join('')+'</table>';
+  sheetEl.innerHTML=`<div class="scroll">${h}</div>`;shint.textContent=HINT[tab];renderChecks();
+}
+function structural(){rebuild();restart();log('Database changed: controller restarted');renderKeep()}
+function renderKeep(){const a=document.activeElement?.id,ss=a&&document.getElementById(a)?.selectionStart;renderSheet();const el=a&&document.getElementById(a);if(el){el.focus();if(ss!=null&&el.setSelectionRange)try{el.setSelectionRange(ss,ss)}catch(e){}}}
+sheetEl.addEventListener('change',e=>{const i=e.target,s=i.dataset.s;if(s=='seq'||s=='hd')structural()});
+sheetEl.addEventListener('input',e=>{const i=e.target,s=i.dataset.s,k=i.dataset.k,p=+i.dataset.p;if(!s)return;
+  const val=()=>{const v=parseFloat(i.value);return isFinite(v)?Math.max(0,v):0};
+  if(s=='t21')cfg.t[p][k]=val();
+  else if(s=='t22')cfg.o[p][k]=i.checked;
+  else if(s=='t41'){if(i.type=='checkbox')cfg.d[p][k]=i.checked;else{cfg.d[p][k]=val();if(k=='cp'){cfg.d[p][k]=Math.min(8,Math.round(cfg.d[p][k]));rebuild();renderChecks()}}}
+  else if(s=='en'){cfg.o[p].en=i.checked;structural()}
+  else if(s=='rg'){cfg.rg[+k][p]=i.checked;structural()}
+  else if(s=='cc'){cfg.cc[+k][p]=i.checked;structural()}
+  else if(s=='seq'){cfg.seq[+k]=i.value}
+  else if(s=='hd'){cfg.hd[k]=Math.min(8,Math.round(val()))}
+});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderSheet()});
+const YN=b=>b?'X':'';
+function toTSV(){
+  if(tab=='t21')return ['Phase\t'+PH.join('\t'),...T21.map(([k,l])=>l+'\t'+PH.map(p=>cfg.t[p][k]).join('\t'))].join('\n');
+  if(tab=='t22')return ['Phase\t'+PH.join('\t'),...T22.map(([k,l])=>l+'\t'+PH.map(p=>YN(cfg.o[p][k])).join('\t'))].join('\n');
+  if(tab=='t24')return ['Phase #\t'+PH.join('\t'),'Enable\t'+PH.map(p=>YN(cfg.o[p].en)).join('\t'),...[0,1,2,3].map(r=>`Ring ${r+1}\t`+PH.map(p=>YN(cfg.rg[r][p])).join('\t')),'',...[0,1,2,3].map(r=>`Sequence ring ${r+1}\t${cfg.seq[r]}`),'',...HEADS.map(([k,l])=>`${l}\t${cfg.hd[k]}`)].join('\n');
+  if(tab=='t25')return ['Phase #\t'+PH.join('\t'),...PH.map(p=>`Phase ${p}\t`+PH.map(q=>YN(cfg.cc[p][q])).join('\t'))].join('\n');
+  return ['Det\t'+DETS.map(x=>x.n).join('\t'),...T41.map(([k,l,ty])=>l+'\t'+DETS.map(x=>ty=='b'?(cfg.d[x.n][k]?'Y':'N'):cfg.d[x.n][k]).join('\t'))].join('\n');
+}
+document.getElementById('copy').addEventListener('click',async()=>{const m=document.getElementById('copymsg');try{await navigator.clipboard.writeText(toTSV());m.textContent='Copied. Paste into a spreadsheet.'}catch(e){document.getElementById('paste').value=toTSV();document.querySelector('details').open=true;m.textContent='Clipboard blocked: the values are in the box below; select and copy them.'}});
+const yes=raw=>/^(x|y|yes|1|true|on)$/i.test(raw);
+document.getElementById('apply').addEventListener('click',()=>{
+  const m=document.getElementById('pastemsg');const rows=document.getElementById('paste').value.split(/\r?\n/).map(r=>r.split('\t')).filter(r=>r[0]&&r[0].trim());let n=0,str=false;
+  const lab=r=>r[0].trim().toLowerCase(),cell=(r,i)=>(r[i+1]??'').trim();
+  rows.forEach(r=>{const L=lab(r);
+    if(tab=='t21'){const d=T21.find(([k,l])=>l.toLowerCase()==L);if(!d)return;PH.forEach((p,i)=>{const v=parseFloat(cell(r,i));cfg.t[p][d[0]]=isFinite(v)?Math.max(0,v):0});n++}
+    else if(tab=='t22'){const d=T22.find(([k,l])=>l.toLowerCase()==L);if(!d)return;PH.forEach((p,i)=>cfg.o[p][d[0]]=yes(cell(r,i)));n++}
+    else if(tab=='t24'){let mm;if(L=='enable'){PH.forEach((p,i)=>cfg.o[p].en=yes(cell(r,i)));n++;str=true}
+      else if(mm=L.match(/^ring ([1-4])$/)){PH.forEach((p,i)=>cfg.rg[+mm[1]-1][p]=yes(cell(r,i)));n++;str=true}
+      else if(mm=L.match(/^sequence ring ([1-4])$/)){cfg.seq[+mm[1]-1]=cell(r,0);n++;str=true}
+      else{const hd=HEADS.find(([k,l])=>l.toLowerCase()==L);if(hd){cfg.hd[hd[0]]=Math.min(8,Math.round(parseFloat(cell(r,0))||0));n++;str=true}}}
+    else if(tab=='t25'){const mm=L.match(/^phase ([1-8])$/);if(!mm)return;PH.forEach((q,i)=>cfg.cc[+mm[1]][q]=yes(cell(r,i)));n++;str=true}
+    else{const d=T41.find(([k,l])=>l.toLowerCase()==L);if(!d)return;DETS.forEach((x,i)=>{const raw=cell(r,i);if(d[2]=='b')cfg.d[x.n][d[0]]=yes(raw);else{const v=parseFloat(raw);cfg.d[x.n][d[0]]=isFinite(v)?Math.max(0,v):0}});n++;str=true}});
+  m.textContent=n?`Applied ${n} row${n>1?'s':''}.`:'No matching row names found. Use the layout the Copy button produces.';
+  if(str)structural();else renderSheet()});
+const presetEl=document.getElementById('preset');presetEl.innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');
+function applyPreset(i){cfg=PRESETS[i][2](baseCfg());document.getElementById('pdesc').textContent=PRESETS[i][1];restart();renderSheet()}
+presetEl.addEventListener('change',()=>applyPreset(+presetEl.value));
+
+// ---------- traffic controls ----------
+const VS=[['main','Long Beach Blvd through, veh/h per direction',0,1800,50],['left','Left turns, veh/h each',0,300,10],['side','Indianapolis, veh/h per direction',0,700,10],['ped','Pedestrians, per hour per crosswalk',0,60,1]];
+document.getElementById('vols').innerHTML=VS.map(([k,l,a,b,s])=>`<label for="v-${k}">${l}</label><span class="mono" id="vo-${k}" style="text-align:right">${VOL[k]}</span><input type="range" id="v-${k}" min="${a}" max="${b}" step="${s}" value="${VOL[k]}" style="grid-column:1/-1">`).join('');
+VS.forEach(([k])=>document.getElementById('v-'+k).addEventListener('input',e=>{VOL[k]=+e.target.value;document.getElementById('vo-'+k).textContent=VOL[k];S.nextCar={};S.nextPed={}}));
+document.getElementById('pb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;pushPed(i);log('Ped button '+xph(XW[i])+'P pushed')}});
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/sc-WX,y=(e.clientY-r.top)/sc-WY;let best=null,bd=1e9;
+  Object.values(LANES).forEach(L=>{const hz=L.D[1]==0,c=hz?L.P0[1]:L.P0[0],v=hz?y:x,along=hz?(x-L.P0[0])*L.D[0]:(y-L.P0[1])*L.D[1];if(along<L.sStart-5||along>L.stopS)return;const d=Math.abs(v-c);if(d<bd){bd=d;best=L}});
+  if(best&&bd<7){best.pend++;log('Car added to '+best.id)}});
+
+// ---------- loop ----------
+let running=true,speed=5,acc=0,last=performance.now(),uiT=0;
+function restart(){fresh();acc=0}
+document.getElementById('run').addEventListener('click',e=>{running=!running;e.target.textContent=running?'Pause':'Run';e.target.classList.toggle('on',running);e.target.setAttribute('aria-pressed',running)});
+document.getElementById('step').addEventListener('click',()=>{for(let i=0;i<10;i++)tick(0.1);status()});
+document.getElementById('reset').addEventListener('click',restart);
+document.getElementById('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...document.querySelectorAll('#spd button')].forEach(x=>x.classList.toggle('on',x==b))});
+function frame(now){
+  const dt=Math.min(0.25,(now-last)/1000);last=now;
+  if(running){acc+=dt*speed;let n=0;while(acc>=0.1&&n<400){tick(0.1);acc-=0.1;n++}}
+  draw();uiT+=dt;if(uiT>0.12){uiT=0;status();chart()}
+  requestAnimationFrame(frame);
+}
+if(TABS.some(([k])=>'#'+k==location.hash))tab=location.hash.slice(1);
+fresh();renderSheet();document.getElementById('pdesc').textContent=PRESETS[0][1];fit();
+for(let i=0;i<1400;i++)tick(0.1);
+status();chart();
+if(location.hash.startsWith('#selftest')){const pi=+location.hash.slice(9)||0;if(pi){cfg=PRESETS[pi][2](baseCfg());fresh()}for(let i=0;i<6000;i++)tick(0.1);
+  document.title='SELFTEST '+JSON.stringify({t:S.t,stats:S.stats,groups:ST.groups,issues:ST.issues,info:ST.info,log:S.log.slice(0,14)})}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
