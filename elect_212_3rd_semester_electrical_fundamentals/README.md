@@ -61,6 +61,7 @@ After those come 11–14 practice problems and an answer key with every step wor
 
 - **[Worksheet index](worksheets/)**: which worksheet goes with which week, textbook unit, homework set and lab.
 - **[All 20 worksheets in one PDF](worksheets/ELECT212_All_Worksheets.pdf)** (236 pages).
+- **[Transformer review worksheets](worksheets/transformer-review/)**: four short drills (buck-boost, polarity and CTs, open neutral, ratios and rounding) for the week before the transformer test.
 
 | # | Worksheet | # | Worksheet |
 |---|---|---|---|
@@ -110,6 +111,7 @@ elect_212_3rd_semester_electrical_fundamentals/
 │   ├── README.md                      (index: week, textbook unit, homework, lab)
 │   ├── ELECT212_All_Worksheets.pdf    (all 20 in one file)
 │   ├── NN_topic.pdf / NN_topic.md     (one per worksheet)
+│   ├── transformer-review/            (4 short transformer drill worksheets)
 │   └── src/, lib/, build.sh           (Python scripts that compute every number and draw the figures)
 └── practice-problems/
     ├── polar-and-rectangular-form.md
