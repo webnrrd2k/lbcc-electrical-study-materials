@@ -44,6 +44,8 @@ Practice problems follow, then an answer key. The key starts with quick answers,
 | 18 | [Special-purpose and three-phase transformers](18_special_and_three_phase_transformers.pdf) | 13 (11/23) | 27, 28, 35 | Transformer practice #2, #3; Lab 12; Test 4 |
 | 19 | [Instrument transformers (PT/CT) and testing](19_instrument_transformers_testing.pdf) | 14 (11/30) | 27 | Transformer practice #3; Test 4 (due 12/14) |
 
+**Transformer review:** [four shorter worksheets](transformer-review/) cover buck-boost connections, polarity and CTs, the open neutral, and ratios and rounding. Each is about 5 pages, and they are a quick drill before the transformer test.
+
 **Code references** follow the 2023 NEC. The 2026 NEC renumbers some sections, so check the edition your jurisdiction has adopted. NFPA 70E is cited by article.
 
 **Rebuilding:** `./build.sh` regenerates everything, and `./build.sh 16 17` rebuilds only those worksheets. Every number is computed in `src/wsNN_*.py`, so edit the script, not the `.md` file. The build needs python3 with numpy and matplotlib, plus pandoc and WeasyPrint.
