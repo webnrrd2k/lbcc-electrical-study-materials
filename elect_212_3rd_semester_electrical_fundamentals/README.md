@@ -1,6 +1,6 @@
 # ELECT 212 — Electrical Fundamentals (3rd Semester)
 
-Study guides, flashcards, and practice problems for the AC theory units of ELECT 212: trigonometry and vectors, alternating current, inductance, capacitance, R-L, R-C and R-L-C circuits, single-phase transformers, and the split-phase, wye and delta systems from Labs 4–6.
+Study guides, flashcards, worksheets and practice problems for ELECT 212. The topics are trigonometry and vectors, alternating current, inductance, capacitance, and R-L, R-C and R-L-C circuits. The class also covers the split-phase, wye and delta systems from Labs 4–6, single-phase motors, and transformers (single-phase, special-purpose, three-phase and instrument).
 
 [← Back to all classes](../README.md)
 
@@ -11,10 +11,11 @@ Study guides, flashcards, and practice problems for the AC theory units of ELECT
 1. Find your unit in the table below.
 2. Open the **study guide** — it renders right here on GitHub, no download needed.
 3. Open the **flashcards** and quiz yourself: each card shows a question, and clicking it reveals the answer.
-4. Keep the **[formula cheat sheet](formula_cheat_sheet.pdf)** handy for homework and review.
-5. Use the **[RLC Circuit Dashboard](https://webnrrd2k.github.io/rlc-dashboard)** to see how resistance, inductance, and capacitance affect impedance, current, and phase angle.
+4. Work through the **[topic worksheet](worksheets/)** for that week. Each one has an explanation, worked examples, practice problems, and an answer key that shows the work.
+5. Keep the **[formula cheat sheet](formula_cheat_sheet.pdf)** handy for homework and review.
+6. Use the **[RLC Circuit Dashboard](https://webnrrd2k.github.io/rlc-dashboard)** to see how resistance, inductance, and capacitance affect impedance, current, and phase angle.
 
-If you're stuck on a unit, start with the study guide, drill the flashcards, then try the practice problems.
+If you're stuck on a unit, start with the study guide, drill the flashcards, then try the worksheet and practice problems.
 
 ---
 
@@ -40,6 +41,39 @@ Unit numbers follow the course textbook.
 | Labs 4–6 | Power Systems: split-phase 120/240 V, three-phase wye and delta | [Guide](labs-4-6-power-systems/study-guide.md) | [43 cards](labs-4-6-power-systems/flashcards/) |
 
 Every deck can also be studied on the [flashcard study page](https://webnrrd2k.github.io/lbcc-electrical-study-materials/flashcards/) (shuffle, flip, mark what you know), or downloaded for Anki, Quizlet or Emacs org-drill from its page. Unit 27's 211 cards are grouped into 8 topics so you can study one at a time.
+
+### Worksheets (week by week)
+
+There are 20 worksheets, from a DC, algebra and trig primer through instrument transformers. They are in syllabus order, easier topics first. Each worksheet has these sections:
+
+1. Main idea, with diagrams
+2. Math
+3. Going deeper
+4. Key ideas
+5. Worked examples
+6. Dangerous conditions
+7. Exceptions
+8. Common pitfalls
+9. Overlooked points
+10. NEC, NFPA 70E, NETA and IEEE references
+
+After those come 11–14 practice problems and an answer key with every step worked out.
+
+- **[Worksheet index](worksheets/)**: which worksheet goes with which week, textbook unit, homework set and lab.
+- **[All 20 worksheets in one PDF](worksheets/ELECT212_All_Worksheets.pdf)** (236 pages).
+
+| # | Worksheet | # | Worksheet |
+|---|---|---|---|
+| 00 | [Primer: DC, algebra, trig](worksheets/00_primer_dc_algebra_trig.pdf) | 10 | [Parallel RLC and PF correction](worksheets/10_parallel_rlc_pf_correction.pdf) |
+| 01 | [AC fundamentals and resistive loads](worksheets/01_ac_fundamentals_resistive_loads.pdf) | 11 | [120/240 V single-phase three-wire](worksheets/11_120_240_single_phase_three_wire.pdf) |
+| 02 | [Inductance and inductive reactance](worksheets/02_inductance_inductive_reactance.pdf) | 12 | [Three-phase wye and delta](worksheets/12_three_phase_wye_delta.pdf) |
+| 03 | [Capacitance and capacitive reactance](worksheets/03_capacitance_capacitive_reactance.pdf) | 13 | [Split-phase motors](worksheets/13_split_phase_motors.pdf) |
+| 04 | [AC power and power factor](worksheets/04_ac_power_power_factor.pdf) | 14 | [Capacitor, shaded-pole and multispeed motors](worksheets/14_capacitor_shaded_pole_multispeed_motors.pdf) |
+| 05 | [Rectangular and polar vector math](worksheets/05_rectangular_polar_vector_math.pdf) | 15 | [Synchronous, stepping, universal, servo and torque motors](worksheets/15_synchronous_stepping_universal_servo_torque.pdf) |
+| 06 | [Series RL circuits](worksheets/06_series_rl_circuits.pdf) | 16 | [Transformer fundamentals](worksheets/16_transformer_fundamentals.pdf) |
+| 07 | [Series RC circuits](worksheets/07_series_rc_circuits.pdf) | 17 | [Polarity; series and parallel windings](worksheets/17_polarity_series_parallel.pdf) |
+| 08 | [Series RLC and resonance](worksheets/08_series_rlc_resonance.pdf) | 18 | [Special-purpose and three-phase transformers](worksheets/18_special_and_three_phase_transformers.pdf) |
+| 09 | [Parallel RL and RC circuits](worksheets/09_parallel_rl_rc_circuits.pdf) | 19 | [Instrument transformers (PT/CT) and testing](worksheets/19_instrument_transformers_testing.pdf) |
 
 ### Formula cheat sheet
 
@@ -72,6 +106,11 @@ elect_212_3rd_semester_electrical_fundamentals/
 │   │       └── *.png                  (card diagrams)
 │   └── ... (one folder per unit, same pattern)
 ├── labs-4-6-power-systems/           (split-phase, wye and delta: study guide + flashcards)
+├── worksheets/                       (20 week-by-week worksheets, PDF + Markdown)
+│   ├── README.md                      (index: week, textbook unit, homework, lab)
+│   ├── ELECT212_All_Worksheets.pdf    (all 20 in one file)
+│   ├── NN_topic.pdf / NN_topic.md     (one per worksheet)
+│   └── src/, lib/, build.sh           (Python scripts that compute every number and draw the figures)
 └── practice-problems/
     ├── polar-and-rectangular-form.md
     └── series-rl-rc-rlc.md

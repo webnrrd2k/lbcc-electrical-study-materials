@@ -1,0 +1,43 @@
+@page { size: letter; margin: 0.7in 0.75in;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; color: #777; } }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.38; color: #111; }
+header#title-block-header { border-bottom: 2px solid #1f4e9c; margin-bottom: 0.8em; }
+h1.title { font-size: 18pt; color: #1f4e9c; margin: 0 0 0.1em; }
+p.subtitle { margin: 0 0 0.5em; color: #555; font-size: 10.5pt; }
+h1 { font-size: 14.5pt; color: #1f4e9c; margin: 1.1em 0 0.35em; }
+h2 { font-size: 13pt; color: #1f4e9c; margin: 1em 0 0.3em; break-after: avoid; }
+h3 { font-size: 11pt; margin: 0.9em 0 0.25em; break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 0.45em 0 0.7em; font-size: 9.3pt; break-inside: avoid; }
+th { background: #e6e6e6; text-align: center; font-weight: bold; }
+th, td { border: 1px solid #999; padding: 3px 6px; vertical-align: top; }
+td:last-child strong { white-space: nowrap; }
+blockquote { margin: 0.6em 0; padding: 0.4em 0.8em; background: #eef3fb; border-left: 4px solid #1f4e9c; }
+blockquote p { margin: 0.2em 0; }
+code { font-family: "DejaVu Sans Mono", monospace; background: #f2f2f2; padding: 0 3px; font-size: 9.3pt; }
+figure { margin: 0.5em 0; text-align: center; break-inside: avoid; }
+figcaption { font-size: 8.5pt; color: #666; }
+img { max-width: 100%; }
+.pagebreak { break-before: page; }
+.space { height: 1.25in; }
+.eq { text-align: center; font-size: 13pt; margin: 0.5em 0; }
+h3 + p { margin-top: 0.2em; }
+hr { border: 0; border-top: 1px solid #bbb; }
+/* ---- elect212_worksheets additions ---- */
+.meta table { font-size: 9.3pt; width: 100%; margin-top: 0; }
+.meta thead { display: none; }
+.meta td:first-child { width: 22%; background: #f3f6fb; }
+.box { margin: 0.7em 0; padding: 0.45em 0.8em; border-left: 5px solid #1f4e9c; background: #eef3fb; break-inside: avoid; }
+.box p { margin: 0.25em 0; }
+.box ul { margin: 0.2em 0; padding-left: 1.3em; }
+.danger { border-color: #c0392b; background: #fdecea; }
+.pitfall { border-color: #d68910; background: #fef5e7; }
+.code { border-color: #1e8449; background: #eafaf1; }
+.key { border-color: #1f4e9c; background: #eef3fb; }
+.keep { break-inside: avoid; }
+.prob { margin: 0.5em 0 0.1em; break-inside: avoid; }
+.prob p { display: inline; }
+.pn { font-weight: bold; color: #1f4e9c; margin-right: 0.3em; }
+.ans { margin: 0.6em 0 0.9em; border-top: 1px solid #ddd; padding-top: 0.3em; }
+.ans > p:first-of-type { margin-top: 0.1em; }
+td, th { hyphens: auto; }
+li { margin: 0.12em 0; }
