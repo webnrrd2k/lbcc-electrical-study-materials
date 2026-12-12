@@ -118,7 +118,7 @@ Programming two conflicting phases to run together, such as Ø2 with Ø3, causes
 **1. Main ideas**
 
 - A signal plan (an "E" sheet) shows what to build. The Caltrans Standard Plans show how standard items are built and what each symbol means.
-- Each plan has a legend, notes, a Standard and Equipment Schedule (poles, heads, push buttons, luminaires), and a Conduit and Conductor Schedule.
+- Each plan has a legend, notes, a Standard and Equipment Schedule (poles, heads, push buttons, luminaires), and a Conduit and Conductor Schedule. Section I shows how to read the first column by column and use it to fill in the second.
 - The 2018 Electrical Standard Plans start with ES-1A to ES-1C, which cover symbols, abbreviations and how conduit runs are numbered.
 
 **2. Examples**
@@ -422,6 +422,84 @@ Check your list against the intersection's phase diagram before you cut anything
 - **12CSC** (12-conductor signal cable): one for each standard with signal heads. **3CSC**: one for each push-button location. **DLC**: one for each detector designation. **SIC**: interconnect to other signals.
 - Signal cable runs continuously, without splices, from the cabinet to the pole's terminal compartment. So **a run carries one cable for every pole beyond it**, and the run leaving the cabinet carries all of them.
 
+**Reading the Standard and Equipment Schedule**
+
+Each row is one standard (pole or post), lettered A, B, C to match the plan. Read across a row to see what is mounted on that standard. Each column tells you which cable or circuit the standard needs.
+
+| Column | What it tells you | Row it feeds on the Conductor and Conduit Schedule |
+| --- | --- | --- |
+| ⊗ (letter) | The standard's letter on the plan | — |
+| TYPE | Pole type, such as 15TS, 19-4-100, 29-5-100 or PBA Post. Look it up in the ES-7 tables for mast arm, foundation and anchor bolts. | — |
+| SMA | Signal mast arm length (50', 30'). A dash means no signal mast arm. | — |
+| LMA | Luminaire mast arm length (12', 15') | — |
+| Veh Sig Mtg: Ø and SMA | Phases with heads on the mast arm and how they mount (MAT, 2-MAS). Mounting types are on ES-4. | 12CSC |
+| Veh Sig Mtg: Ø and POLE | Phases with heads on the pole shaft and how they mount (SV-1-T, SV-2-TA) | 12CSC |
+| Ped Sig: Ø and Mtg | Ped phase and its mounting (SP-1-T) | 12CSC |
+| APS: Ø and Arrow | The phase the push button calls, and which way its tactile arrow points (along the crosswalk it serves) | 3CSC, and 4#18 where the plan uses separate APS cable |
+| LED Lum | Luminaire wattage (165 W) | #10 lighting |
+| IISNS | Street name on the internally illuminated street name sign | #12 sign circuit |
+
+Turn the schedule into a pole table before you touch the conduit runs. Example: a pole with vehicle Ø1 and Ø6 on the mast arm, Ø6 on the pole, ped Ø6, an APS for Ø4, a 165 W luminaire and an IISNS. That pole needs one 12CSC, one 3CSC, the #10 lighting circuit and the #12 sign circuit.
+
+Count 12CSC conductors by **phase, not by head**. All the Ø6 heads on that pole are wired in parallel in the terminal compartment, so Ø6 uses 3 conductors no matter how many Ø6 heads there are. The pole uses Ø1 (3) + Ø6 (3) + Ø6P (2) + common (1) = 9 of 12.
+
+**Two kinds of rows: home runs and circuits**
+
+- **Home-run cables** go from the cabinet to one device without a splice: 12CSC, 3CSC, 4#18, Cat5E, 3#20 and DLC. A run carries **one cable for every device beyond it**, so counts grow as you get closer to the cabinet.
+- **Circuits** are spliced at each pole and keep the same conductor count wherever they go: #6 signal power, #10 lighting and #12 sign. A run carries the circuit's conductors (usually 2) if the circuit passes through it, no matter how many poles are beyond.
+- **Ground (#8)** is counted per conduit, not per device or circuit.
+
+**Counting rules, row by row**
+
+| Row | What it is | How many to write in a run |
+| --- | --- | --- |
+| 12CSC Signal | 12-conductor signal cable: 3 per vehicle phase (R, Y, G), 2 per ped phase (Walk, Don't Walk), 1 common | 1 for each pole with vehicle or ped heads beyond the run |
+| 3CSC PBA | 3-conductor push-button cable: up to 2 button phases + 1 common | 1 for each push-button location beyond the run |
+| #6 Signal | Signal power: service → cabinet | 2 (line and neutral) in each run between the service and the cabinet. Blank everywhere else, because it never goes to the poles. |
+| #10 Lighting | Street lighting circuit from the lighting breaker | 2 in each run on the path from the service to any pole with an LED Lum entry. Still 2 when four poles are beyond, because it is spliced (and fused) at each pole. |
+| #12 St Nm Sign | IISNS circuit | 2 in each run on the path to any pole with an IISNS entry. Spliced at each pole, like lighting. Check the plan or notes for where it is fed from. |
+| #8 Ground | Equipment grounding / bonding conductor | 1 in each conduit that gets new conductors. A 2-3" run is two conduits, so 2. |
+| 4#18 APS Cable | 4-conductor #18 for APS push-button stations, where the APS system needs its own cable | 1 for each APS station beyond the run. Blank when the plan wires the buttons on 3CSC only. |
+| Cat5E Camera | Ethernet to a video detection or CCTV camera | 1 for each camera beyond the run. No splices, and one Ethernet segment is limited to 100 m (328 ft). |
+| 3#20 EVUC | 3-conductor #20 shielded cable to an emergency vehicle preemption detector | 1 for each EV detector beyond the run |
+| DLC Ø1 to Ø8 | Detector lead-in cable, 1 per detector designation (2I2U, 3J8L) | Put each designation in its own phase row. Add 1 in every run from the pull box where it is spliced to the loop, all the way to the cabinet. |
+
+The blank schedule is a template. A row for equipment the intersection doesn't have stays empty: an intersection with loops but no cameras or EV detectors leaves Cat5E and 3#20 blank. Ask the instructor which APS cable is expected before you fill 4#18.
+
+**Filling out the schedule, step by step**
+
+1. Make the pole table from the Standard and Equipment Schedule: for each letter, mark 12CSC, 3CSC, lighting and IISNS, and check the 12CSC conductor count.
+2. Find the cabinet and the service in the plan legend. Find every run number (the triangles) and sketch the conduit tree from the cabinet outward, with the pull boxes and the poles on each branch.
+3. Read the callouts and notes. "INSTALL 2 DLC" is what that leg adds. "Repull Exist SIC" runs get no new signal cable. (E) means existing conduit.
+4. For each pole, write the list of runs between the cabinet and that pole.
+5. Fill the home-run rows: in each run, count the poles whose list includes that run.
+6. Fill the circuit rows: #6 on the service-to-cabinet path, #10 on the path to every luminaire pole, #12 on the path to every IISNS pole.
+7. Fill DLC: trace each designation from its splice pull box to the cabinet, and add 1 to its phase row in each run.
+8. Fill #8: 1 in each conduit that got new conductors in steps 5 to 7.
+9. Check: the cabinet run equals the totals (poles for 12CSC, push-button locations for 3CSC, designations for DLC). Home-run counts never go up as you move away from the cabinet.
+10. Work out % conduit fill for each run (below) and check it against the conduit size.
+11. Write each assumption on the sheet.
+
+**% conduit fill**
+
+Add up the area of everything in the conduit and divide by the conduit's total inside area. Keep it at or under 40% (3 or more conductors, NEC Chapter 9, Table 1).
+
+| Item | Area (in²) | Source |
+| --- | --- | --- |
+| #12 THWN-2 | 0.0133 | NEC Ch. 9, Table 5 |
+| #10 THWN-2 | 0.0211 | NEC Ch. 9, Table 5 |
+| #8 THWN-2 | 0.0366 | NEC Ch. 9, Table 5 |
+| #6 THWN-2 | 0.0507 | NEC Ch. 9, Table 5 |
+| #8 bare stranded | 0.017 | NEC Ch. 9, Table 8 |
+| 12CSC (0.60 in. OD assumed) | 0.283 | πd² ÷ 4; use the data sheet |
+| 3CSC (0.35 in. OD assumed) | 0.096 | πd² ÷ 4; use the data sheet |
+| DLC (0.30 in. OD assumed) | 0.071 | πd² ÷ 4; use the data sheet |
+| 2" Sch 40 PVC: total / 40% | 3.291 / 1.316 | NEC Ch. 9, Table 4 |
+| 3" Sch 40 PVC: total / 40% | 7.268 / 2.907 | NEC Ch. 9, Table 4 |
+| 4" Sch 40 PVC: total / 40% | 12.554 / 5.022 | NEC Ch. 9, Table 4 |
+
+Example: a run with 4 12CSC, 4 3CSC, 6 DLC, 2 #10 and 1 bare #8. Total = 4 × 0.283 + 4 × 0.096 + 6 × 0.071 + 2 × 0.0211 + 0.017 = 2.00 in². In a 3" conduit that is 2.00 ÷ 7.268 = 28%, which is fine. In a 2" conduit it would be 61%, which is overfilled.
+
 **2. Examples (a made-up four-corner intersection)**
 
 The cabinet is on the SW corner. Run 1 goes from the cabinet to the SW pull box. Run 2 goes from the SW pull box to the SE corner, run 3 from the SE corner to the NE corner, and run 4 from the SW pull box to the NW corner. Every corner has one pole with heads and a push button.
@@ -440,7 +518,7 @@ Conductor check for one 12CSC: 3 per vehicle phase (R, Y, G) + 2 per ped phase (
 **3. Background**
 
 - **Conduit fill (NEC Chapter 9, Table 1):** 53% for one conductor, 31% for two, and 40% for three or more. Cable area = πd² ÷ 4. Many agencies use a lower limit, so check the special provisions.
-- **Fill example** (cable sizes assumed; check the data sheet): a 12CSC with 0.60 in. OD has an area of about 0.28 in², and a 3CSC with 0.35 in. OD about 0.10 in². Eight of each is 8 × 0.28 + 8 × 0.10 = 3.04 in². A 3 in. Schedule 40 PVC has roughly 7 in² of inside area (NEC Chapter 9, Table 4 gives the exact figure), so 40% is about 2.8 in². One conduit is not enough, so a run like this needs two 3 in. conduits (shown as 2-3" on a schedule).
+- **Fill example** (cable sizes assumed; check the data sheet): a 12CSC with 0.60 in. OD has an area of about 0.28 in², and a 3CSC with 0.35 in. OD about 0.10 in². Eight of each is 8 × 0.28 + 8 × 0.10 = 3.04 in². A 3 in. Schedule 40 PVC has 7.268 in² of inside area (NEC Chapter 9, Table 4), so 40% is 2.907 in². One conduit is not enough, so a run like this needs two 3 in. conduits (shown as 2-3" on a schedule).
 - Pulling tension and the number of bends also limit a run. NEC 352.26 allows no more than 360° of bends between pull points.
 - The common in a 12CSC is the white (grounded) conductor. NEC 200.6 and 200.7 reserve white for the grounded conductor.
 - DLC is spliced to the loop wire in the pull box nearest the loop. That is the only splice in the detector circuit. Solder and seal or use the agency's approved splice kit.
@@ -475,14 +553,14 @@ Conductor check for one 12CSC: 3 per vehicle phase (R, Y, G) + 2 per ped phase (
 
 - The service (Type III-BF, 120/240 V, metered) feeds the signal cabinet and the street lighting. A typical one has a 100 A 2P main, a 15 A 1P PEC breaker, and an unmetered 30 A 2P lighting breaker.
 - **Signal power (#6 on many plans):** service → CB → cabinet only.
-- **Lighting (#10 on many plans, 2 conductors):** follows the poles that have luminaires. The 240 V circuit uses two hot conductors.
-- **Ground (#8 on many plans):** an equipment grounding / bonding conductor in **every** conduit run, including DLC-only and SIC-only runs.
+- **Lighting (#10 on many plans, 2 conductors):** follows the poles that have luminaires. The 240 V circuit uses two hot conductors. It is spliced and fused at each pole, so every run on its path carries 2, however many luminaire poles are beyond.
+- **Ground (#8 on many plans):** an equipment grounding / bonding conductor in **every** conduit that gets new conductors, including DLC-only runs. In this course, a run that only gets existing SIC repulled through it gets no new ground.
 
 **2. Examples**
 
 - A run from the service to the cabinet carries the 2 signal power conductors and 1 ground.
 - A run between two corners that both have electroliers carries the 2 lighting conductors and 1 ground.
-- A run that carries only DLCs or SIC still gets 1 ground.
+- A run that carries only DLCs still gets 1 ground. A run that only gets existing SIC repulled through it gets none.
 - A run made of two conduits (2-3" on a schedule) gets a ground in each conduit, so 2.
 
 **3. Background**
@@ -511,7 +589,7 @@ Conductor check for one 12CSC: 3 per vehicle phase (R, Y, G) + 2 per ped phase (
 
 **6. Common misunderstandings**
 
-- Leaving out the ground in runs that carry only DLC or SIC. Every run gets one.
+- Leaving out the ground in DLC-only runs, or adding one to a run that only gets existing SIC repulled.
 - Running lighting conductors into the signal cabinet feed.
 - Thinking a ground rod by itself protects people. It does not clear a fault. The bonding conductor back to the service does.
 - Sizing the ground to the load instead of to the breaker.
