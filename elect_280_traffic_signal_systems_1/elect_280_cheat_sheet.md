@@ -42,7 +42,7 @@ The course has three learning outcomes. You should be able to read an intersecti
 | Diode card | 16 channels give 16×15÷2 = 120 diodes. A diode in place means the pair conflicts. Remove a diode only for a pair that may run together. |
 | Cables | 12CSC = signal heads, one per signal standard. 3CSC = push button, one per push-button location. DLC = loop lead-in, one per detector designation. SIC = signal interconnect. |
 | Conduit count rule | A run carries one cable for every pole beyond it. The run that leaves the cabinet carries all of them. |
-| Power, lighting, ground | Signal power runs from the service to the cabinet, lighting conductors follow the poles with luminaires, and a bonding or ground conductor goes in every run. Sizes come from the plan and the NEC. |
+| Power, lighting, ground | Signal power runs from the service to the cabinet, lighting conductors follow the poles with luminaires, and a bonding or ground conductor goes in every conduit that gets new conductors. Sizes come from the plan and the NEC. |
 | Service | Typically a 120/240 V metered service with a main breaker, a PEC (photocell) breaker and a separate, often unmetered, lighting breaker. |
 
 **Loop detector math (from the inductance unit):**
@@ -131,6 +131,25 @@ Start with all 120 diodes in place, which makes every channel conflict. Cut out 
 
 A timed version of Assignment 8.
 
+### Conductor and Conduit Schedule: what goes in each row
+
+Read the Standard and Equipment Schedule first: heads (Veh Sig Mtg, Ped Sig) mean a 12CSC, an APS entry means a 3CSC, LED Lum means #10 lighting, IISNS means #12. Home-run cables count **one per device beyond the run**. Circuits count **2 per run on their path**, however many poles are beyond.
+
+| Row | Count in a run |
+| --- | --- |
+| 12CSC | 1 per pole with vehicle or ped heads beyond the run. Fits 3 per vehicle phase + 2 per ped phase + 1 common, counted by phase, not head. |
+| 3CSC | 1 per push-button location beyond the run |
+| #6 signal | 2, only on the service → CB → cabinet runs |
+| #10 lighting | 2 in each run on the path to luminaire poles (spliced and fused at each pole) |
+| #12 St Nm Sign | 2 in each run on the path to IISNS poles |
+| #8 ground | 1 per conduit with new conductors (2-3" = 2). Not in SIC-only repull runs. |
+| 4#18 APS | 1 per APS station beyond the run, if the plan uses separate APS cable |
+| Cat5E | 1 per camera beyond the run, no splices, 328 ft max |
+| 3#20 EVUC | 1 per EV preemption detector beyond the run |
+| DLC Ø1 to Ø8 | 1 per designation, in its phase row, from its splice pull box to the cabinet |
+
+Check: the cabinet run equals the totals. % fill = total cable area ÷ conduit area, 40% max (3" Sch 40 PVC = 7.268 in², 40% = 2.907 in²).
+
 ### 12 — Cable and Conductor Schedule
 
 Fill in the 12CSC and 3CSC rows of a conduit and conductor schedule.
@@ -152,8 +171,8 @@ Define each part of a VDD and fill in a full I and J file: loops, ped push-butto
 
 Add the signal power, lighting and ground rows to the schedule.
 
-- **Skills:** Power runs only from service to CB to cabinet. Lighting follows the poles that have luminaires. Ground goes in **every** conduit.
-- **Common mistakes:** Leaving out the ground in runs that carry only DLC or SIC. Putting lighting conductors in the cabinet feed. Not sizing the ground to the breaker (NEC 250.122).
+- **Skills:** Power runs only from service to CB to cabinet. Lighting follows the poles that have luminaires, 2 conductors per run. Ground goes in every conduit that gets new conductors.
+- **Common mistakes:** Leaving out the ground in DLC-only runs, or adding one to a run that only gets existing SIC repulled. Putting lighting conductors in the cabinet feed. Not sizing the ground to the breaker (NEC 250.122).
 
 ### 16 — The Controller (Omni eX on the 2070)
 
