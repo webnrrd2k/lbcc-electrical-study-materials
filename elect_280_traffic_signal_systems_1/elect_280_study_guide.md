@@ -372,16 +372,40 @@ Programming two conflicting phases to run together, such as Ø2 with Ø3, causes
 | 11, 12 | Special |
 | 13, 14, 15, 16 | Ø2 Ped, Ø4 Ped, Ø6 Ped, Ø8 Ped |
 
-**2. Examples**
+**How the monitor works**
 
-How to decide on any pair:
+![Flow from controller to load switches to field terminals to signal heads. The 210 monitor senses 120 VAC on each channel, reads the program card, and also watches the CVM watchdog and +24 VDC. On a conflict, a lost CVM or low 24 V it trips (latched until reset), the FTRs drop out and the intersection goes to flash](images/monitor-trip-path.png)
 
-1. **Vehicle with vehicle:** use the ring diagram. Pairs on the same side of the barrier, one from each ring, can be compatible. Example: 1-6 (westbound left with westbound through) is compatible, so its diode comes out.
-2. **Ped with vehicle:** a ped phase is compatible with a vehicle phase only if no vehicle on that phase turns or drives through the crosswalk. Example: 1-13 stays in, because Ø1 is the westbound left and it turns through the crosswalk that Ø2P peds are using.
-3. **Ped with ped:** two ped phases are compatible when their through phases are compatible.
-4. **Overlaps:** compatible only with the phases the overlap runs with.
+The controller's 24 VDC outputs drive the load switches, and the load switches put 120 VAC on the field terminals. The 210 senses that 120 VAC on every channel. It trips when two channels that still have a diode between them are on at the same time. It also trips when the CVM watchdog or the +24 VDC is lost. When it trips, the FTRs drop out and the flash relays put the intersection into flash. It stays in flash until someone finds the cause and presses reset.
 
-Check your list against the intersection's phase diagram before you cut anything.
+**How to fill out the diode card, step by step**
+
+The example is a standard 8-phase dual-ring intersection with peds on Ø2, Ø4, Ø6 and Ø8 and no overlaps.
+
+1. **Read the phasing off the plan.** List every vehicle phase, ped phase and overlap that is used.
+2. **Turn each one into a channel number** with the table above: Ø1–Ø8 = channels 1–8, overlaps = 9 and 10, Ø2P / Ø4P / Ø6P / Ø8P = 13 / 14 / 15 / 16.
+3. **Draw the ring diagram and find the barrier.** Ring 1 is Ø1 Ø2 ‖ Ø3 Ø4. Ring 2 is Ø5 Ø6 ‖ Ø7 Ø8.
+
+![Ring diagram with channel numbers. Ring 1: Ø1, Ø2 (ped ch 13), barrier, Ø3, Ø4 (ped ch 14). Ring 2: Ø5, Ø6 (ped ch 15), barrier, Ø7, Ø8 (ped ch 16). Remove 1-5, 1-6, 2-5, 2-6 on the left side and 3-7, 3-8, 4-7, 4-8 on the right side](images/diode-card-ring-pairs.png)
+
+4. **List the compatible vehicle pairs.** Pair each ring 1 phase with each ring 2 phase on the same side of the barrier. That gives 4 pairs per side, 8 in all: 1-5, 1-6, 2-5, 2-6, 3-7, 3-8, 4-7, 4-8. Phases in the same ring never pair (1-2, 3-4), and nothing pairs across the barrier (2-3, 1-7).
+5. **Add the ped channels.** A ped channel pairs with its own phase and with everything its phase pairs with. Ø2 runs with Ø5 and Ø6, so Ø2P (ch 13) gets 2-13, 5-13 and 6-13. Do the same for the other three peds, for 12 pairs in all:
+    - ch 13 (Ø2P) with 2, 5, 6
+    - ch 15 (Ø6P) with 1, 2, 6
+    - ch 14 (Ø4P) with 4, 7, 8
+    - ch 16 (Ø8P) with 3, 4, 8
+6. **Add ped with ped.** Peds on the same side of the barrier in different rings pair up: 13-15 and 14-16. That is 2 pairs.
+7. **Overlaps and specials.** Channels 9–12 keep all of their diodes when they are not used. When a plan does use an overlap, work its pairs out from its parent phases and check them with the instructor.
+8. **Count and check.** 8 + 12 + 2 = **22 diodes out, 98 stay in**. Check that no pair is in the same ring or crosses the barrier.
+9. **Mark the instruction sheet.** Each column is headed "Channel N = …" and lists the lower channels 1 to N − 1 under it. To mark a pair, go to the column for the higher channel and mark the row for the lower one. For 2-13, go to "Channel 13 = Ø2 Ped" and mark 2. Write the total removed on the sheet.
+
+![Instruction-sheet grid: columns are channels 2 to 16, rows are channels 1 to 15, and the 22 compatible pairs are shaded](images/diode-card-instruction-sheet.png)
+
+10. **Mark the card.** Every diode on the card is printed with its pair, lower channel first ("2-13"). Mark the same pairs there. The rightmost column holds all the 1-x pairs. The next column has 15-16 and then the 2-x pairs. Each column further left starts with its high pairs (14-x, 13-x … 9-x) and then runs through the 3-x … 8-x pairs.
+
+![Model 210 program card layout: 8 columns of 15 diodes, each labelled with its channel pair, with the 22 diodes to cut shaded](images/diode-card-layout.png)
+
+11. **Label it.** Write the intersection name, the date and your initials on the card and the sheet. Check the sheet and the card against each other: the same pairs should be on both.
 
 **3. Background**
 
@@ -406,6 +430,8 @@ Check your list against the intersection's phase diagram before you cut anything
 
 - Thinking a diode means "allowed". It means **conflict**.
 - Forgetting the ped and overlap channels and removing only the 8 vehicle pairs.
+- Pairing a ped channel only with its own phase. The ped also runs with the other ring's phases on its side of the barrier (5-13, 1-15, 7-14, 3-16 in the example).
+- Thinking a left turn and a ped never pair. 1-13 stays in only because Ø1 and Ø2 are in the same ring; 5-13 comes out because Ø5 runs with Ø2.
 - Removing diodes for both sides of the barrier as if they were all compatible. 2-3 or 4-6 are never compatible.
 
 **7. Easily overlooked**

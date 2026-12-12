@@ -123,9 +123,9 @@ Place every VDD and ped isolator from a print in the correct I or J slot, using 
 
 ### 10 — 210 Diode Card
 
-Start with all 120 diodes in place, which makes every channel conflict. Cut out the diodes for compatible pairs. Work from the ring diagram: check every vehicle, ped and overlap pair, and ask whether those movements can safely show green or walk at the same time.
+Start with all 120 diodes in place, which makes every channel conflict. Cut out the diodes for compatible pairs. Work from the ring diagram. Vehicle pairs: one phase from each ring on the same side of the barrier. A ped channel pairs with its own phase and everything that phase pairs with. Peds on the same side pair with each other. A standard 8-phase intersection with 4 peds removes 22: 8 vehicle, 12 ped-vehicle, 2 ped-ped. On the sheet, mark the higher channel's column at the lower channel's row.
 
-- **Common mistakes:** Removing a diode for a pair that conflicts. That lets two conflicting greens show and the monitor will not catch it, which is the worst error in the course. Forgetting the ped and overlap channels. Forgetting to write the intersection name on the card.
+- **Common mistakes:** Removing a diode for a pair that conflicts. That lets two conflicting greens show and the monitor will not catch it, which is the worst error in the course. Forgetting the ped and overlap channels. Pairing a ped only with its own phase (missing 5-13, 1-15, 7-14, 3-16). Forgetting to write the intersection name on the card.
 
 ### 11 — Quiz 4: Output file
 
